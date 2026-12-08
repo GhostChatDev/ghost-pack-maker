@@ -16,6 +16,12 @@ def main(folder: str) -> None:
     atlas = json.load(open(f"{folder}/pack/atlas.json"))
     frames = atlas["frames"]
     preview = Image.open(f"{folder}/preview.png").convert("RGB")
+    # Same rule as the builder: wide scenes (bg_) and overlays bigger than 64px
+    # (the light shaft) ship in the atlas but are not in the sprite preview grid.
+    frames = {n: f for n, f in frames.items()
+              if not n.startswith("bg_")
+              and max(f["sourceSize"]["w"], f["sourceSize"]["h"]) <= 64}
+    assert "fx_light_shaft" not in frames, "light shaft must be filtered from the grid"
     max_side = max(max(f["sourceSize"]["w"], f["sourceSize"]["h"]) for f in frames.values())
     cell = max_side * SCALE + 8
     assert preview.width == COLS * cell, (
