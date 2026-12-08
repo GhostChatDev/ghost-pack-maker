@@ -147,31 +147,32 @@ P("sphere", "satchel_flap", (0.0, -0.19, 0.335), (0.075, 0.02, 0.04), "leather",
   bone="spine")
 # --- cloak: torn bottom edge + two darker folds, flies back in run ----------
 P("cone", "cloak", (-0.07, 0, 0.52), (0.24, 0.205, 0.46), "cloak", bone="cloak")
-for j, (dx, dy, dz) in enumerate([(-0.30, -0.14, 0.14), (-0.33, -0.05, 0.10),
-                                  (-0.31, 0.05, 0.13), (-0.27, 0.14, 0.10),
-                                  (-0.14, -0.185, 0.16), (-0.15, 0.185, 0.15),
-                                  (-0.02, -0.19, 0.20)]):
+# cloak cone bottom rim sits at z=0.29; tears overlap it so the hem is one piece
+for j, (dx, dy, dz) in enumerate([(-0.27, -0.10, 0.27), (-0.30, 0.0, 0.26),
+                                  (-0.27, 0.10, 0.27), (-0.15, -0.17, 0.27),
+                                  (-0.15, 0.17, 0.27), (0.02, -0.19, 0.28),
+                                  (0.10, -0.12, 0.28)]):
     P("cone", f"tear{j}", (dx, dy, dz), (0.045, 0.04, 0.09),
       "cloak", rot=(0, math.radians(180), 0), bone="cloak")
 P("cyl", "fold_f", (-0.16, -0.16, 0.50), (0.022, 0.01, 0.28), "fold",
   rot=(0, math.radians(10), 0), bone="cloak")
 P("cyl", "fold_b", (-0.18, 0.15, 0.48), (0.022, 0.01, 0.26), "fold",
   rot=(0, math.radians(12), 0), bone="cloak")
-# --- head INSIDE the hood: face sunk back, hood rim around it ---------------
+# --- head INSIDE the hood: rim pulled back so the face front stays open ----
 P("sphere", "hood", (-0.05, 0, 0.82), (0.17, 0.16, 0.17), "hood", bone="head")
 P("cone", "hoodtip", (-0.17, 0, 0.93), (0.075, 0.07, 0.17), "hood",
   rot=(0, math.radians(-115), 0), bone="head")
-P("sphere", "hoodrim", (0.075, 0, 0.82), (0.05, 0.135, 0.15), "hood", bone="head")
-P("sphere", "face", (0.06, 0, 0.80), (0.105, 0.10, 0.11), "skin", bone="head")
-P("sphere", "fringe", (0.075, 0, 0.885), (0.095, 0.098, 0.038), "hair", bone="head")
-P("sphere", "tuft", (0.125, -0.05, 0.865), (0.03, 0.028, 0.03), "hair", bone="head")
+P("sphere", "hoodrim", (0.0, 0, 0.82), (0.05, 0.135, 0.15), "hood", bone="head")
+P("sphere", "face", (0.10, 0, 0.80), (0.105, 0.10, 0.11), "skin", bone="head")
+P("sphere", "fringe", (0.115, 0, 0.885), (0.095, 0.098, 0.04), "hair", bone="head")
+P("sphere", "tuft", (0.16, -0.05, 0.865), (0.03, 0.028, 0.03), "hair", bone="head")
 EYES = []
 for s, y in (("f", -0.048), ("b", 0.048)):
-    EYES.append(P("sphere", f"eye_{s}", (0.152, y, 0.81),
-                  (0.019, 0.019, 0.025), "eye", bone="head"))
-    EYES.append(P("sphere", f"eyedot_{s}", (0.166, y - 0.006, 0.822),
-                  (0.007, 0.007, 0.008), "white", bone="head"))
-P("sphere", "smile", (0.156, -0.01, 0.756), (0.007, 0.02, 0.008), "eye",
+    EYES.append(P("sphere", f"eye_{s}", (0.19, y, 0.81),
+                  (0.026, 0.026, 0.025), "eye", bone="head"))
+    EYES.append(P("sphere", f"eyedot_{s}", (0.207, y - 0.008, 0.822),
+                  (0.010, 0.010, 0.010), "white", bone="head"))
+P("sphere", "smile", (0.196, -0.01, 0.752), (0.009, 0.024, 0.010), "eye",
   rot=(0, math.radians(-15), 0), bone="head")
 # --- arms + gloves -----------------------------------------------------------
 P("sphere", "sleeve_f", (0.14, -0.13, 0.51), (0.12, 0.045, 0.048), "cloak", bone="arm_f")
@@ -179,7 +180,7 @@ P("sphere", "glove_f", (0.27, -0.13, 0.49), (0.052, 0.052, 0.052), "glove", bone
 P("sphere", "sleeve_b", (-0.03, 0.13, 0.44), (0.05, 0.045, 0.12), "cloak", bone="arm_b")
 P("sphere", "glove_b", (-0.03, 0.13, 0.315), (0.048, 0.048, 0.048), "glove", bone="arm_b")
 # --- twisted staff, hooked top, double-size lantern -------------------------
-for j, z in enumerate([0.13, 0.35, 0.57, 0.79, 1.01, 1.23, 1.41]):
+for j, z in enumerate([0.18, 0.35, 0.57, 0.79, 1.01, 1.23, 1.41]):
     dx = 0.016 * math.sin(j * 1.4)
     tilt = 7 * math.cos(j * 1.4)
     P("cyl", f"shaft{j}", (0.30 + dx, -0.13, z), (0.026, 0.026, 0.24), "wood",
@@ -273,8 +274,8 @@ def idle_pose(i, n=6):
         "head": 3 * math.sin(t),
         "cloak": 4 * math.sin(t + 0.7),
         "arm_b": 5 * math.sin(t + 0.5),
-        "arm_f": 2 * math.sin(t + 0.2),
-        "staff": 2 * math.sin(t + 0.3),
+        "arm_f": -1 + 1 * math.sin(t + 0.2),
+        "staff": -2 + 1 * math.sin(t + 0.3),
         "lantern": 10 * math.sin(t + 1.2),
     }, 0.016 * math.sin(t), i == 4, 0.0)  # breath ~1.5px; one blink on frame 4
 
@@ -283,19 +284,22 @@ def run_pose(i, n=8):
     """Long strides, back foot kicked up (shin bends), forward lean."""
     t = 2 * math.pi * i / n
     sf, sb = math.sin(t), math.sin(t + math.pi)
-    return ({
+    angles = {
         "leg_f": 40 * sf,
         "leg_b": 40 * sb,
         "shin_f": -55 * max(0.0, -sf),   # shin folds back on the rear swing
         "shin_b": -55 * max(0.0, -sb),   # one foot kicks up behind each step
         "arm_b": 35 * sf,                # free arm swings opposite the legs
-        "arm_f": 6 * math.sin(t + 0.2),
+        "arm_f": -2 + 2 * math.sin(t + 0.2),
         "spine": 14 + 2 * math.sin(2 * t),   # body leans forward
         "head": -10 + 2 * math.sin(2 * t + 0.5),  # head stays level
         "cloak": 30 + 8 * math.sin(t + 0.9),  # cloak flies back
-        "staff": 6 + 5 * math.sin(t + 0.4),
         "lantern": 14 * math.sin(t + 1.3),
-    }, 0.025 * abs(math.sin(2 * t)), False, 0.0)
+    }
+    # staff stays upright in the world: cancel the spine lean + arm swing,
+    # so its bottom tip never dips below the boots' ground line.
+    angles["staff"] = -(angles["spine"] + angles["arm_f"]) - 1 + 2 * math.sin(t + 0.4)
+    return angles, 0.025 * abs(math.sin(2 * t)), False, 0.0
 
 
 def boot_bottom(a):
