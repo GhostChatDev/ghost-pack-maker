@@ -33,6 +33,12 @@ func _init() -> void:
 		var src := f.get_as_text()
 		f.close()
 		check(not src.contains("paint_tree_big"), "no second screen-fixed tree in main.gd")
+		check(src.contains("draw_rect(painted_floor_rect()"), "main.gd draws the painted floor fill")
+	# Floor fill: from the painted scene bottom down to the screen bottom,
+	# so the old 328-360 sky gap (and the holes between bushes) cannot come back.
+	var fr: Rect2 = Main.painted_floor_rect()
+	check(is_equal_approx(fr.position.y, y + 360.0), "floor fill starts at the painted scene bottom")
+	check(fr.position.y + fr.size.y >= 360.0, "painted mode covers the screen to y=360 (no sky gap)")
 	# Mist over transparency keeps its colour (the old lerp came out half-black).
 	var im := Draw.make(8, 48)
 	var c := Color(0.55, 0.79, 0.90, 0.5)

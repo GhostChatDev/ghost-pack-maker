@@ -22,6 +22,13 @@ const GROUND_Y := 240.0
 static func painted_layer_y() -> float:
 	return GROUND_Y - float(ForestArt.GROUND)
 
+
+## Painted scenes end 60px above the screen bottom (360 - 60 = 300 on screen).
+## This rect fills the rest with painted ground so no sky shows under the bushes.
+static func painted_floor_rect() -> Rect2:
+	var top := painted_layer_y() + 360.0
+	return Rect2(0, top, 640, maxf(0.0, 360.0 - top))
+
 const SPR_SCALE := 3.0
 const STORY := "The wanderer wakes in the flooded lower ruins with a lantern\nthat is not hers. It burns without oil, and it whispers the name\nof whoever it killed last. The wisps follow its light.\n\nReach the drowned gate. To beat the Wisp Mother: put the light out.\n\nPress any key."
 
@@ -192,6 +199,10 @@ func _draw() -> void:
 			var ly: float = painted_layer_y() if painted else 0.0
 			draw_texture_rect(src[key], Rect2(-off, ly, lw, 360), false)
 			draw_texture_rect(src[key], Rect2(lw - off, ly, lw, 360), false)
+	# Painted floor fill: covers scene bottom (300) to screen bottom (360),
+	# behind the foreground strip, so its gaps show moss instead of sky.
+	if painted:
+		draw_rect(painted_floor_rect(), ForestArt.MOSS_D.lerp(ForestArt.SKY_TOP, 0.25))
 	# The great tree is baked into paint_near (it scrolls with the scene):
 	# no second screen-fixed tree piece here, or two trees would overlap.
 	if depth_tex.has("fx_light_shaft"):

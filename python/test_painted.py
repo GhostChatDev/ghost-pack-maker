@@ -77,8 +77,11 @@ def main(path: str) -> None:
         check(warm, "paint_near has warm bark/light pixels (not blank or all-cool)")
         mid = Image.open(io.BytesIO(z.read(meta["paint_mid"]["file"]))).convert("RGBA")
         mist = [px for count, px in mid.getcolors(maxcolors=mid.width * mid.height)
-                if count > 4 and 10 < px[3] < 120]
-        check(any(p[2] > p[0] for p in mist), "paint_mid haze is cool/cyan, not near-black")
+                if count > 50 and 10 < px[3] < 120]
+        # Real cyan mist (palette 8ecae6 = 142,202,230). The old near-black lerp
+        # AND the dark moss edges (2a4d3e, b>r) both fail this; only mist passes.
+        check(any(p[2] > 150 and p[1] > 140 and p[2] > p[0] + 40 for p in mist),
+              "paint_mid haze is cyan mist, not near-black or moss")
         readme = z.read("README.txt").decode()
         check("painted" in readme.lower(), "README explains the painted style")
     print("PAINTED TESTS: %d checks, %d failed" % (checks, failed))

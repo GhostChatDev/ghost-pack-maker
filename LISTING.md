@@ -9,7 +9,7 @@ Marketplaces: itch.io first, then Gumroad. Label the art as AI-assisted / code-g
 Mossbound Ruins — 2D Platformer Asset Pack (260 sprites, 48 animations, parallax)
 
 ## Short description (under 160 characters)
-Original mossy-ruins platformer pack: full hero animation set, 3 enemies, slopes & floating islands, 3 biomes, 8 parallax scenes. Godot/Unity ready.
+Original mossy-ruins platformer pack: full hero animation set, 3 enemies, slopes & floating islands, 3 biomes, 8 parallax scenes. Godot ready, Unity import script included.
 
 ## Long description
 
