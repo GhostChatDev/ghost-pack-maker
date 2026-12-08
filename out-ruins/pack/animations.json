@@ -9,6 +9,16 @@
     ],
     "loop": false
   },
+  "enemy_bruiser_death": {
+    "fps": 8,
+    "frames": [
+      "enemy_bruiser_death_01",
+      "enemy_bruiser_death_02",
+      "enemy_bruiser_death_03",
+      "enemy_bruiser_death_04"
+    ],
+    "loop": false
+  },
   "enemy_bruiser_hurt": {
     "fps": 1,
     "frames": [
@@ -43,6 +53,16 @@
       "enemy_sentry_attack_02",
       "enemy_sentry_attack_03",
       "enemy_sentry_attack_04"
+    ],
+    "loop": false
+  },
+  "enemy_sentry_death": {
+    "fps": 8,
+    "frames": [
+      "enemy_sentry_death_01",
+      "enemy_sentry_death_02",
+      "enemy_sentry_death_03",
+      "enemy_sentry_death_04"
     ],
     "loop": false
   },
@@ -83,6 +103,16 @@
     ],
     "loop": false
   },
+  "enemy_wisp_death": {
+    "fps": 8,
+    "frames": [
+      "enemy_wisp_death_01",
+      "enemy_wisp_death_02",
+      "enemy_wisp_death_03",
+      "enemy_wisp_death_04"
+    ],
+    "loop": false
+  },
   "enemy_wisp_hurt": {
     "fps": 1,
     "frames": [
@@ -110,6 +140,44 @@
     ],
     "loop": true
   },
+  "fx_dust": {
+    "fps": 12,
+    "frames": [
+      "fx_dust_01",
+      "fx_dust_02",
+      "fx_dust_03",
+      "fx_dust_04"
+    ],
+    "loop": false
+  },
+  "fx_slash": {
+    "fps": 18,
+    "frames": [
+      "fx_slash_01",
+      "fx_slash_02",
+      "fx_slash_03"
+    ],
+    "loop": false
+  },
+  "fx_spark": {
+    "fps": 18,
+    "frames": [
+      "fx_spark_01",
+      "fx_spark_02",
+      "fx_spark_03"
+    ],
+    "loop": false
+  },
+  "wanderer_air_slam": {
+    "fps": 12,
+    "frames": [
+      "wanderer_air_slam_01",
+      "wanderer_air_slam_02",
+      "wanderer_air_slam_03",
+      "wanderer_air_slam_04"
+    ],
+    "loop": false
+  },
   "wanderer_attack": {
     "fps": 10,
     "frames": [
@@ -120,12 +188,86 @@
     ],
     "loop": false
   },
+  "wanderer_attack1": {
+    "fps": 12,
+    "frames": [
+      "wanderer_attack1_01",
+      "wanderer_attack1_02",
+      "wanderer_attack1_03",
+      "wanderer_attack1_04"
+    ],
+    "loop": false
+  },
+  "wanderer_attack2": {
+    "fps": 12,
+    "frames": [
+      "wanderer_attack2_01",
+      "wanderer_attack2_02",
+      "wanderer_attack2_03",
+      "wanderer_attack2_04"
+    ],
+    "loop": false
+  },
+  "wanderer_attack3": {
+    "fps": 12,
+    "frames": [
+      "wanderer_attack3_01",
+      "wanderer_attack3_02",
+      "wanderer_attack3_03",
+      "wanderer_attack3_04"
+    ],
+    "loop": false
+  },
+  "wanderer_death": {
+    "fps": 8,
+    "frames": [
+      "wanderer_death_01",
+      "wanderer_death_02",
+      "wanderer_death_03",
+      "wanderer_death_04",
+      "wanderer_death_05",
+      "wanderer_death_06"
+    ],
+    "loop": false
+  },
   "wanderer_fall": {
     "fps": 1,
     "frames": [
       "wanderer_fall_01"
     ],
     "loop": true
+  },
+  "wanderer_fall2": {
+    "fps": 8,
+    "frames": [
+      "wanderer_fall2_01",
+      "wanderer_fall2_02"
+    ],
+    "loop": true
+  },
+  "wanderer_heal": {
+    "fps": 8,
+    "frames": [
+      "wanderer_heal_01",
+      "wanderer_heal_02",
+      "wanderer_heal_03",
+      "wanderer_heal_04",
+      "wanderer_heal_05",
+      "wanderer_heal_06"
+    ],
+    "loop": false
+  },
+  "wanderer_heavy": {
+    "fps": 10,
+    "frames": [
+      "wanderer_heavy_01",
+      "wanderer_heavy_02",
+      "wanderer_heavy_03",
+      "wanderer_heavy_04",
+      "wanderer_heavy_05",
+      "wanderer_heavy_06"
+    ],
+    "loop": false
   },
   "wanderer_hurt": {
     "fps": 1,
@@ -151,6 +293,68 @@
     ],
     "loop": false
   },
+  "wanderer_jump_apex": {
+    "fps": 1,
+    "frames": [
+      "wanderer_jump_apex_01"
+    ],
+    "loop": false
+  },
+  "wanderer_jump_launch": {
+    "fps": 8,
+    "frames": [
+      "wanderer_jump_launch_01",
+      "wanderer_jump_launch_02"
+    ],
+    "loop": false
+  },
+  "wanderer_jump_rise": {
+    "fps": 8,
+    "frames": [
+      "wanderer_jump_rise_01",
+      "wanderer_jump_rise_02"
+    ],
+    "loop": false
+  },
+  "wanderer_knockback": {
+    "fps": 10,
+    "frames": [
+      "wanderer_knockback_01",
+      "wanderer_knockback_02"
+    ],
+    "loop": false
+  },
+  "wanderer_land": {
+    "fps": 12,
+    "frames": [
+      "wanderer_land_01",
+      "wanderer_land_02",
+      "wanderer_land_03"
+    ],
+    "loop": false
+  },
+  "wanderer_ledge_climb": {
+    "fps": 10,
+    "frames": [
+      "wanderer_ledge_climb_01",
+      "wanderer_ledge_climb_02",
+      "wanderer_ledge_climb_03",
+      "wanderer_ledge_climb_04"
+    ],
+    "loop": false
+  },
+  "wanderer_roll": {
+    "fps": 12,
+    "frames": [
+      "wanderer_roll_01",
+      "wanderer_roll_02",
+      "wanderer_roll_03",
+      "wanderer_roll_04",
+      "wanderer_roll_05",
+      "wanderer_roll_06"
+    ],
+    "loop": false
+  },
   "wanderer_run": {
     "fps": 10,
     "frames": [
@@ -160,6 +364,48 @@
       "wanderer_run_04",
       "wanderer_run_05",
       "wanderer_run_06"
+    ],
+    "loop": true
+  },
+  "wanderer_run_start": {
+    "fps": 12,
+    "frames": [
+      "wanderer_run_start_01",
+      "wanderer_run_start_02"
+    ],
+    "loop": false
+  },
+  "wanderer_run_stop": {
+    "fps": 12,
+    "frames": [
+      "wanderer_run_stop_01",
+      "wanderer_run_stop_02"
+    ],
+    "loop": false
+  },
+  "wanderer_scarf": {
+    "fps": 8,
+    "frames": [
+      "wanderer_scarf_01",
+      "wanderer_scarf_02",
+      "wanderer_scarf_03",
+      "wanderer_scarf_04"
+    ],
+    "loop": true
+  },
+  "wanderer_wall_jump": {
+    "fps": 10,
+    "frames": [
+      "wanderer_wall_jump_01",
+      "wanderer_wall_jump_02"
+    ],
+    "loop": false
+  },
+  "wanderer_wall_slide": {
+    "fps": 6,
+    "frames": [
+      "wanderer_wall_slide_01",
+      "wanderer_wall_slide_02"
     ],
     "loop": true
   }
