@@ -67,7 +67,9 @@ func _process(_delta: float) -> bool:
 	m._unhandled_input(_key("load_game"))
 	check(m.s.player_hp == 2, "load restored 2 HP")
 	check(m.last_hp == m.s.player_hp, "load syncs last_hp (no fake damage)")
-	m._process(0.016)
+	# One dt must clear the fixed step (1/60 = 0.01667) or the world never steps
+	# and this regression check could never fail. 1/30 runs the step block.
+	m._process(1.0 / 30.0)
 	check(not m.players["hurt"].playing, "no hurt sound after load")
 
 	# Restart must sync last_hp too.
