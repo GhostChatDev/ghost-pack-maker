@@ -47,6 +47,7 @@ static func build() -> Dictionary:
 		"world_island_wide": _island(64, 32, true),
 		"world_island_point": _island(32, 48, false),
 		"decor_bush": _bush(),
+		"decor_fern": _fern(),
 		"decor_grass_tuft": _tuft(),
 		"decor_mushroom_pair": _mushrooms(),
 		"decor_dead_branch": _branch(),
@@ -274,6 +275,21 @@ static func _bush() -> Image:
 	Draw.ellipse(im, 6, 9, 4.0, 3.0, Ruins.MOSS)
 	Draw.ellipse(im, 10, 8, 3.5, 2.5, Ruins.MOSS_L)
 	Draw.outline(im, Ruins.INK)
+	return im
+
+
+static func _fern() -> Image:
+	var im := Draw.make(16, 16)
+	# three arching fronds from one root, leaflets stepping outward
+	for f in [[-1, 6], [0, 8], [1, 6]]:
+		var dir: int = f[0]
+		var hgt: int = f[1]
+		for y in range(hgt):
+			var x: int = 8 + dir * (y * y) / 8
+			Draw.dot(im, x, 15 - y, Ruins.MOSS_D)
+			if y > 1 and y % 2 == 0:
+				Draw.dot(im, x - 1, 15 - y, Ruins.MOSS)
+				Draw.dot(im, x + 1, 15 - y, Ruins.MOSS_L)
 	return im
 
 
