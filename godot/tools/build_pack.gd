@@ -5,6 +5,8 @@ const Art = preload("res://tools/art.gd")
 const RuinsArt = preload("res://tools/ruins_art.gd")
 const HeroArt = preload("res://tools/hero_art.gd")
 const EnemyArt = preload("res://tools/enemy_art.gd")
+const HeroMotion = preload("res://tools/hero_motion.gd")
+const VfxArt = preload("res://tools/vfx_art.gd")
 const Draw = preload("res://tools/draw.gd")
 
 const PAD := 2
@@ -12,10 +14,23 @@ const ATLAS_W := 128
 const MAX_SIDE := 4096
 const SAFE := "^[a-z0-9_.-]+$"
 const FPS := {"crab_walk": 8, "coin_spin": 10, "wanderer_idle": 6, "wanderer_run": 10,
-	"wanderer_jump": 1, "wanderer_fall": 1, "wanderer_hurt": 1, "wanderer_attack": 10}
+	"wanderer_jump": 1, "wanderer_fall": 1, "wanderer_hurt": 1, "wanderer_attack": 10,
+	"wanderer_jump_launch": 8, "wanderer_jump_rise": 8, "wanderer_jump_apex": 1,
+	"wanderer_fall2": 8, "wanderer_land": 12, "wanderer_roll": 12,
+	"wanderer_attack1": 12, "wanderer_attack2": 12, "wanderer_attack3": 12,
+	"wanderer_heavy": 10, "wanderer_air_slam": 12, "wanderer_wall_slide": 6,
+	"wanderer_wall_jump": 10, "wanderer_ledge_climb": 10, "wanderer_knockback": 10,
+	"wanderer_death": 8, "wanderer_heal": 8, "wanderer_run_start": 12,
+	"wanderer_run_stop": 12, "wanderer_scarf": 8,
+	"fx_slash": 18, "fx_spark": 18, "fx_dust": 12}
 const ONE_SHOT_ANIMATIONS := ["wanderer_jump", "wanderer_hurt", "wanderer_attack",
 	"enemy_sentry_attack", "enemy_sentry_hurt", "enemy_wisp_attack", "enemy_wisp_hurt",
-	"enemy_bruiser_attack", "enemy_bruiser_hurt"]
+	"enemy_bruiser_attack", "enemy_bruiser_hurt",
+	"wanderer_jump_launch", "wanderer_jump_rise", "wanderer_jump_apex",
+	"wanderer_land", "wanderer_roll", "wanderer_attack1", "wanderer_attack2",
+	"wanderer_attack3", "wanderer_heavy", "wanderer_air_slam", "wanderer_wall_jump",
+	"wanderer_ledge_climb", "wanderer_knockback", "wanderer_death", "wanderer_heal",
+	"wanderer_run_start", "wanderer_run_stop", "fx_slash", "fx_spark", "fx_dust"]
 const PACK_VERSION := "1.0.0"
 
 var pack_name := "Tidepool Town"
@@ -41,7 +56,9 @@ func _init() -> void:
 	var art: Dictionary = RuinsArt.build() if is_ruins else Art.build()
 	if is_ruins:
 		art.merge(HeroArt.build())
+		art.merge(HeroMotion.build())
 		art.merge(EnemyArt.build())
+		art.merge(VfxArt.build())
 	var names: Array = art.keys()
 	names.sort()
 	var qa: Dictionary = _run_qa(art, names)
@@ -251,8 +268,9 @@ func _animations(names: Array) -> Dictionary:
 			fps = 1 if g.ends_with("_hurt") else (10 if g.ends_with("_attack") else 8)
 		if fps == 0:
 			continue
+		var one_shot: bool = g in ONE_SHOT_ANIMATIONS or g.ends_with("_death")
 		if not anims.has(g):
-			anims[g] = {"fps": fps, "loop": g not in ONE_SHOT_ANIMATIONS, "frames": []}
+			anims[g] = {"fps": fps, "loop": not one_shot, "frames": []}
 		anims[g].frames.append(n)
 	return anims
 
