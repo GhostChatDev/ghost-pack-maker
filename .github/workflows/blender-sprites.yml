@@ -8,7 +8,7 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  hero:
+  sprites:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -28,42 +28,26 @@ jobs:
         run: python python/sprite_sheets.py out-blender
       - name: Check sheets (96px, frame counts, palette, transparency)
         run: python python/test_blender_sheets.py out-blender
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: mossbound-hero-blender
-          if-no-files-found: error
-          path: |
-            out-blender/hero_idle.png
-            out-blender/hero_run.png
-            out-blender/preview_hero.png
-            out-blender/sheets.json
-  enemies:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: "3.11"
-      - name: Install Blender (bpy module) and Pillow
-        run: python -m pip install bpy==4.2.0 pillow
       - name: Render enemies with Cycles on CPU (golem 6+6, crawler 6+8, moth 6)
         run: python blender/enemies.py out-blender
       - name: Enemy pixel sheets, 24-colour palette, lineup preview
         run: python python/enemy_sheets.py out-blender
       - name: Check enemy sheets (sizes, frames, palette, motion, identity)
         run: python python/test_enemy_sheets.py out-blender
+      - name: One large preview for the whole set
+        run: python python/combine_preview.py out-blender
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: mossbound-enemies-blender
+          name: mossbound-blender
           if-no-files-found: error
           path: |
+            out-blender/hero_idle.png
+            out-blender/hero_run.png
             out-blender/golem_idle.png
             out-blender/golem_walk.png
             out-blender/crawler_idle.png
             out-blender/crawler_scuttle.png
             out-blender/moth_fly.png
-            out-blender/preview_enemies.png
+            out-blender/preview.png
+            out-blender/sheets.json
             out-blender/enemy_sheets.json
