@@ -27,6 +27,19 @@ python3 python/test_guide.py
 python3 python/make_guide.py out/tidepool out/tidepool/guide.pdf
 ```
 
+## Play the story slice
+
+Story 1, **The Lantern Debt**: one story screen, three zones, and the Wisp Mother. The lantern's light is how you see and how the wisps find you; the boss can only be beaten with the light out.
+
+```bash
+godot --headless --path godot --script res://game/test_state.gd   # 16 rule tests
+godot --path godot res://game/main.tscn                          # play (windowed)
+```
+
+Controls: arrows move, L toggles the lantern, Space swings, F5 saves, F9 loads, R restarts after a win or death, any key dismisses the story screen.
+
+**Not built yet** (on purpose, next stages): jumping and platform collision (the slice is a flat walk), sound, enemy attack animations in play, more weapons, zones 4+, the other four stories, and a web export.
+
 ## Use a pack in Godot 4
 
 1. Unzip the pack and copy its folder into your Godot project.

@@ -45,6 +45,14 @@ jobs:
           godot --headless --path godot --script res://tools/build_pack.gd -- "$PWD/out/ruins" ruins
           godot --headless --path godot --script res://tools/verify_pack.gd -- "$PWD/out/ruins/mossbound-ruins.zip"
           python3 python/test_ruins.py out/ruins/mossbound-ruins.zip
+      - name: Preview keeps true sprite scale
+        run: python3 python/test_preview.py out/ruins
+      - name: Story slice rule tests
+        run: godot --headless --path godot --script res://game/test_state.gd
+      - name: Story scene loads headless
+        run: |
+          godot --headless --path godot --import
+          godot --headless --path godot --quit-after 5 res://game/main.tscn
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mossbound-ruins
