@@ -191,11 +191,11 @@ def build_golem():
     r.P("sphere", "g_chestmoss", (0.10, -0.24, 0.88), (0.18, 0.09, 0.07), "moss", bone="spine")
     r.P("sphere", "g_bellymoss", (-0.10, -0.20, 0.46), (0.14, 0.07, 0.06), "moss", bone="spine")
     # carved glowing rune on the near chest face (original angular glyph),
-    # proud of the torso surface (y=-0.30) so the side camera sees it whole
-    r.P("cyl", "g_rune0", (0.16, -0.30, 0.66), (0.016, 0.016, 0.16), "ember", bone="spine")
-    r.P("cyl", "g_rune1", (0.21, -0.30, 0.715), (0.014, 0.014, 0.11), "ember",
+    # y=-0.44 puts it in front of the near arm so the side camera sees it whole
+    r.P("cyl", "g_rune0", (0.16, -0.44, 0.66), (0.016, 0.016, 0.16), "ember", bone="spine")
+    r.P("cyl", "g_rune1", (0.21, -0.44, 0.715), (0.014, 0.014, 0.11), "ember",
         rot=(0, math.radians(50), 0), bone="spine")
-    r.P("cyl", "g_rune2", (0.21, -0.30, 0.605), (0.014, 0.014, 0.11), "ember",
+    r.P("cyl", "g_rune2", (0.21, -0.44, 0.605), (0.014, 0.014, 0.11), "ember",
         rot=(0, math.radians(-50), 0), bone="spine")
     # shoulders with moss caps + twig sprigs, long arms, boulder fists
     for s, y in (("f", -0.30), ("b", 0.30)):

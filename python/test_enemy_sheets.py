@@ -101,6 +101,10 @@ check((0x6E, 0x7E, 0x3D) in gcols, "golem wears moss green")
 check((0xFF, 0xA9, 0x3A) in gcols, "golem has amber glow (eyes + chest rune)")
 ember = sum(1 for p in px(gf) if p[3] and p[:3] == (0xFF, 0xA9, 0x3A))
 check(ember >= 12, f"golem rune + eyes read at pixel size ({ember} amber px)")
+# the rune must be on the CHEST, not just the eyes: amber below row 64
+chest_amber = sum(1 for y in range(64, 128) for x in range(ga["frame_w"])
+                  if gf.getpixel((x, y))[3] and gf.getpixel((x, y))[:3] == (0xFF, 0xA9, 0x3A))
+check(chest_amber >= 8, f"golem chest rune visible ({chest_amber} amber px below row 64)")
 
 cim, ca = strip("crawler", "idle")
 cf = cim.crop((0, 0, ca["frame_w"], 48))
