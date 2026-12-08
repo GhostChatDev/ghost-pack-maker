@@ -49,6 +49,14 @@ jobs:
         run: python3 python/test_painted.py out/ruins/mossbound-ruins.zip
       - name: Unity importer ships inside the zip (Phase 4)
         run: python3 python/test_unity.py out/ruins/mossbound-ruins.zip
+      - name: Unity sprites stand on the ground (bottom-centre pivot)
+        run: python3 python/test_unity_pivot.py out/ruins/mossbound-ruins.zip
+      - name: Painted demo look + T toggle (no sky gap, no stray tree)
+        run: godot --headless --path godot --script res://game/test_painted_look.gd
+      - name: Listing text matches the pack (sizes + honest Unity wording)
+        run: |
+          python3 python/test_listing_sizes.py
+          python3 python/test_listing_honesty.py
       - name: Preview keeps true sprite scale
         run: python3 python/test_preview.py out/ruins
       - name: layers.json reports real layer sizes (doubled resolution)
