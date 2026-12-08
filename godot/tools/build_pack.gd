@@ -272,7 +272,12 @@ func _write_preview(path: String, art: Dictionary, names: Array) -> void:
 	var scale := 4
 	var cols := 6
 	var rows: int = int(ceil(names.size() / float(cols)))
-	var cell: int = 16 * scale + 8
+	# Cell fits the LARGEST sprite so 32px characters get the same 4x zoom as 16px tiles.
+	var max_side := 16
+	for n in names:
+		var im: Image = art[n]
+		max_side = maxi(max_side, maxi(im.get_width(), im.get_height()))
+	var cell: int = max_side * scale + 8
 	var pv: Image = Draw.make(cols * cell, rows * cell)
 	pv.fill(Color("f4efe4"))
 	for i in range(names.size()):
@@ -283,9 +288,15 @@ func _write_preview(path: String, art: Dictionary, names: Array) -> void:
 			for xx in range(cell - 4):
 				var dark: bool = ((xx / 8) + (yy / 8)) % 2 == 0
 				pv.set_pixel(cx + 2 + xx, cy + 2 + yy, Color("d9d3c4") if dark else Color("ebe6d9"))
-		var big: Image = (art[names[i]] as Image).duplicate()
-		big.resize(16 * scale, 16 * scale, Image.INTERPOLATE_NEAREST)
-		pv.blend_rect(big, Rect2i(0, 0, 16 * scale, 16 * scale), Vector2i(cx + 4, cy + 4))
+		var src: Image = art[names[i]]
+		var big: Image = src.duplicate()
+		var bw: int = src.get_width() * scale
+		var bh: int = src.get_height() * scale
+		big.resize(bw, bh, Image.INTERPOLATE_NEAREST)
+		# centre the sprite in its cell, bottom-aligned like it would stand on ground
+		var ox: int = cx + 4 + (cell - 8 - bw) / 2
+		var oy: int = cy + 4 + (cell - 8 - bh)
+		pv.blend_rect(big, Rect2i(0, 0, bw, bh), Vector2i(ox, oy))
 	pv.save_png(path)
 
 
