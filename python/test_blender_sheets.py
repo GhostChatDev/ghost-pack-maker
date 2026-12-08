@@ -130,7 +130,9 @@ if os.path.exists(ctl):
     from PIL import ImageChops  # noqa: E402
     closed = Image.open(os.path.join(OUT, "raw", "idle_04.png")).convert("RGBA")
     opened = Image.open(ctl).convert("RGBA")
-    bbox = ImageChops.difference(closed, opened).getbbox()
+    # Compare RGB only: Pillow's getbbox() on an RGBA image looks at ALPHA,
+    # and a blink changes colours on pixels that stay opaque (alpha diff = 0).
+    bbox = ImageChops.difference(closed.convert("RGB"), opened.convert("RGB")).getbbox()
     check(bbox is not None, "blink changes pixels vs the same pose, eyes open")
     if bbox:
         def dark_in(img):

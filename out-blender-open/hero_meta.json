@@ -1,0 +1,24 @@
+{
+ "frames": {
+  "idle": 6,
+  "run": 8
+ },
+ "raw_size": 512,
+ "palette": {
+  "outline": "#221A17",
+  "cloak": "#B85828",
+  "cloak_dark": "#8E3F1C",
+  "cloak_lit": "#D97B3F",
+  "skin": "#F4C39A",
+  "skin_dark": "#D19A6E",
+  "hair": "#5C3A24",
+  "wood": "#8C5B3C",
+  "wood_dark": "#5F3D28",
+  "pants": "#3A3A44",
+  "glow": "#FFDF80",
+  "glow_hot": "#FFF3B0",
+  "ember": "#FFA93A",
+  "metal": "#4A3A2E",
+  "white": "#FFFFFF"
+ }
+}
