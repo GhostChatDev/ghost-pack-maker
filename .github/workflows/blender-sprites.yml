@@ -32,6 +32,8 @@ jobs:
         run: python python/test_blender_sheets.py out-blender
       - name: Check 64px hero sheets (the brief's game size)
         run: python python/test_hero64.py out-blender
+      - name: Check run stride (forward reach survives grounding)
+        run: python python/test_hero_stride.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mossbound-hero

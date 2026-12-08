@@ -267,16 +267,18 @@ for o, bn in PARTS:
 from mathutils import Matrix  # noqa: E402
 
 
-def pose(angles, bob=0.0, blink=False, lift=0.0):
+def pose(angles, bob=0.0, blink=False, lift=0.0, staff_raise=0.0):
     """Rotate each named bone about the WORLD Y axis (side-view swing).
     bob moves the SPINE only (breathing/bounce): the feet stay planted.
-    lift raises the whole rig so the contact boot rests on the ground."""
+    lift shifts the whole rig (either sign) so the lowest boot rests on the
+    ground; staff_raise cancels a hip drop for the staff so its tip stays up."""
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
         pb.rotation_quaternion = (1, 0, 0, 0)
         pb.location = (0, 0, 0)
     arm.pose.bones["root"].location = (0, lift, 0)  # bone-local +Y = world +Z
     arm.pose.bones["spine"].location = (0, bob, 0)
+    arm.pose.bones["staff"].location = (0, staff_raise, 0)  # along bone = +Z
     for name, deg in angles.items():
         B = arm.data.bones[name].matrix_local.to_3x3()
         R = Matrix.Rotation(math.radians(deg), 3, "Y")
@@ -310,64 +312,7 @@ def idle_pose(i, n=6):
     }, 0.016 * math.sin(t), i == 4, 0.0)  # breath ~1.5px; one blink on frame 4
 
 
-def run_pose(i, n=8):
-    """Long strides, back foot kicked up (shin bends), forward lean."""
-    t = 2 * math.pi * i / n
-    sf, sb = math.sin(t), math.sin(t + math.pi)
-    angles = {
-        "leg_f": 40 * sf,
-        "leg_b": 40 * sb,
-        "shin_f": 55 * max(0.0, sf),   # +angle swings the foot to -X (back):
-        "shin_b": 55 * max(0.0, sb),   # shin folds on the REAR swing, kicks up behind
-        "arm_b": 35 * sf,                # free arm swings opposite the legs
-        "arm_f": -2 + 2 * math.sin(t + 0.2),
-        "spine": 14 + 2 * math.sin(2 * t),   # body leans forward
-        "head": -10 + 2 * math.sin(2 * t + 0.5),  # head stays level
-        "cloak": 30 + 8 * math.sin(t + 0.9),  # cloak flies back
-        "lantern": 14 * math.sin(t + 1.3),
-    }
-    # staff stays upright in the world: cancel the spine lean + arm swing,
-    # so its bottom tip never dips below the boots' ground line.
-    angles["staff"] = -(angles["spine"] + angles["arm_f"]) - 1 + 2 * math.sin(t + 0.4)
-    return angles, 0.025 * abs(math.sin(2 * t)), False, 0.0
-
-
-def boot_bottom(a):
-    """Lowest z of the straight leg's boot (incl. cuff) when the thigh
-    swings a radians about the hip (0, y, 0.33)."""
-    cz = 0.33 - 0.045 * math.sin(a) - 0.265 * math.cos(a)
-    reach = math.hypot(0.13 * math.sin(a), 0.065 * math.cos(a))
-    ccz = 0.33 - 0.195 * math.cos(a)  # cuff centre, 0.135 above ground
-    creach = math.hypot(0.062 * math.sin(a), 0.05 * math.cos(a))
-    return min(cz - reach, ccz - creach)
-
-
-def run_pose_grounded(i, n=8):
-    """Near the contact apex the stride shortens 20%, then the rig is lifted
-    so the straight (contact) leg's boot bottom sits exactly on the ground
-    line in every frame — no foot sliding through the floor."""
-    angles, bob, blink, _ = run_pose(i, n)
-    t = 2 * math.pi * i / n
-    if abs(math.sin(t)) > 0.9:
-        angles["leg_f"] *= 0.8
-        angles["leg_b"] *= 0.8
-    straight = min(angles["leg_f"], angles["leg_b"])  # folded leg is positive
-    b = math.radians(straight)
-    # Newton steps: find the contact angle where boot_bottom(a) = 0, then
-    # shorten the straight leg to it and lift the rig by any remainder.
-    for _ in range(6):
-        v = boot_bottom(b)
-        d = (boot_bottom(b + 1e-4) - v) / 1e-4
-        if abs(d) < 1e-9:
-            break
-        b -= v / d
-    fixed = math.degrees(b)
-    if angles["leg_f"] == straight:
-        angles["leg_f"] = fixed
-    else:
-        angles["leg_b"] = fixed
-    lift = max(0.0, -boot_bottom(b))
-    return angles, bob, blink, lift
+from hero_pose import run_pose_grounded  # noqa: E402  (pure math, tested without bpy)
 
 
 # --- camera, outlines, Cycles CPU, transparent film -------------------------
@@ -419,8 +364,9 @@ ls.collection_negation = "EXCLUSIVE"
 ANIMS = {"idle": (6, idle_pose), "run": (8, run_pose_grounded)}
 for anim, (n, fn) in ANIMS.items():
     for i in range(n):
-        angles, bob, blink, lift = fn(i, n)
-        pose(angles, bob, blink, lift)
+        vals = fn(i, n)  # idle: 4 values; grounded run: + staff_raise
+        angles, bob, blink, lift = vals[:4]
+        pose(angles, bob, blink, lift, vals[4] if len(vals) > 4 else 0.0)
         scene.render.filepath = os.path.join(RAW, f"{anim}_{i:02d}.png")
         bpy.ops.render.render(write_still=True)
         print(f"rendered {anim} frame {i + 1}/{n}", flush=True)
