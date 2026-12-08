@@ -47,6 +47,8 @@ jobs:
           python3 python/test_ruins.py out/ruins/mossbound-ruins.zip
       - name: Preview keeps true sprite scale
         run: python3 python/test_preview.py out/ruins
+      - name: layers.json reports real layer sizes (doubled resolution)
+        run: python3 python/test_layer_sizes.py out/ruins
       - name: Story slice rule tests
         run: godot --headless --path godot --script res://game/test_state.gd
       - name: Combat feel rules (Phase 1)
