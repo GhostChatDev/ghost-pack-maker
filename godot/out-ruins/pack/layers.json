@@ -1,34 +1,50 @@
 {
   "bg_court_far": {
     "file": "layers/bg_court_far.png",
-    "parallax": 0.1
+    "height": 360,
+    "parallax": 0.1,
+    "width": 640
   },
   "bg_court_fore": {
     "file": "layers/bg_court_fore.png",
-    "parallax": 1.15
+    "height": 80,
+    "parallax": 1.15,
+    "width": 640
   },
   "bg_court_mid": {
     "file": "layers/bg_court_mid.png",
-    "parallax": 0.3
+    "height": 360,
+    "parallax": 0.3,
+    "width": 640
   },
   "bg_court_near": {
     "file": "layers/bg_court_near.png",
-    "parallax": 0.6
+    "height": 360,
+    "parallax": 0.6,
+    "width": 640
   },
   "bg_sunken_far": {
     "file": "layers/bg_sunken_far.png",
-    "parallax": 0.1
+    "height": 360,
+    "parallax": 0.1,
+    "width": 640
   },
   "bg_sunken_fore": {
     "file": "layers/bg_sunken_fore.png",
-    "parallax": 1.15
+    "height": 80,
+    "parallax": 1.15,
+    "width": 640
   },
   "bg_sunken_mid": {
     "file": "layers/bg_sunken_mid.png",
-    "parallax": 0.3
+    "height": 360,
+    "parallax": 0.3,
+    "width": 640
   },
   "bg_sunken_near": {
     "file": "layers/bg_sunken_near.png",
-    "parallax": 0.6
+    "height": 360,
+    "parallax": 0.6,
+    "width": 640
   }
 }
