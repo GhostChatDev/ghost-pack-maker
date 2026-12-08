@@ -9,6 +9,7 @@ const RuinsArt = preload("res://tools/ruins_art.gd")
 const Sfx = preload("res://game/audio.gd")
 const Feel = preload("res://game/feel.gd")
 const VfxArt = preload("res://tools/vfx_art.gd")
+const DepthArt = preload("res://tools/depth_art.gd")
 
 const SAVE_PATH := "user://lantern_debt.save"
 const GROUND_Y := 240.0
@@ -26,6 +27,7 @@ var last_hp := 0
 var shot_n := 0
 var feel: RefCounted
 var fx_tex: Dictionary = {} # slash/spark/dust frames + fx_digit_0..9
+var depth_tex: Dictionary = {} # Phase 2: parallax background layers + light shaft
 var feel_frame := 0
 var feel_acc := 0.0
 var swing_t := 0.0 # seconds left showing the slash arc
@@ -50,6 +52,10 @@ func _ready() -> void:
 	var vfx: Dictionary = VfxArt.build()
 	for n in vfx:
 		fx_tex[n] = ImageTexture.create_from_image(vfx[n])
+	var depth: Dictionary = DepthArt.build()
+	for n in depth:
+		if String(n).begins_with("bg_") or n == "fx_light_shaft":
+			depth_tex[n] = ImageTexture.create_from_image(depth[n])
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -151,6 +157,17 @@ func _draw() -> void:
 	# sky + ground
 	var sky := Color("101828") if s.zone != 0 else Color("1a2436")
 	draw_rect(Rect2(0, 0, 640, 360), sky)
+	# Phase 2 depth: wide parallax scenes behind the play layer (2.5x to fill 640x360)
+	var biome := "sunken" if s.zone == 0 else "court"
+	for layer in [["far", 0.1], ["mid", 0.3], ["near", 0.6]]:
+		var key := "bg_%s_%s" % [biome, layer[0]]
+		if depth_tex.has(key):
+			var lw := 640.0
+			var off: float = fposmod(s.player_x * float(layer[1]), lw)
+			draw_texture_rect(depth_tex[key], Rect2(-off, 0, lw, 360), false)
+			draw_texture_rect(depth_tex[key], Rect2(lw - off, 0, lw, 360), false)
+	if depth_tex.has("fx_light_shaft"):
+		draw_texture_rect(depth_tex["fx_light_shaft"], Rect2(s.player_x - 40, 0, 80, GROUND_Y), false, Color(1, 1, 1, 0.5))
 	for i in range(40):
 		draw_texture_rect(tile_tex, Rect2(i * 16, GROUND_Y, 16, 16), false)
 	# zone marker + exit
@@ -187,6 +204,12 @@ func _draw() -> void:
 		var key := "fx_digit_%d" % clampi(d.value, 0, 9)
 		if fx_tex.has(key):
 			draw_texture_rect(fx_tex[key], Rect2(d.x, d.y, 15, 21), false)
+	# Phase 2 foreground strip: scrolls slightly faster than the play layer
+	var fore := "bg_%s_fore" % biome
+	if depth_tex.has(fore):
+		var foff: float = fposmod(s.player_x * 1.15, 640.0)
+		draw_texture_rect(depth_tex[fore], Rect2(-foff, GROUND_Y + 8, 640, 80), false)
+		draw_texture_rect(depth_tex[fore], Rect2(640 - foff, GROUND_Y + 8, 640, 80), false)
 	# darkness, then the lantern light: the radius visibly changes
 	draw_rect(Rect2(0, 0, 640, GROUND_Y), Color(0, 0, 0.02, 0.72))
 	var r: float = s.light_radius()
