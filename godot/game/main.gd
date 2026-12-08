@@ -10,6 +10,7 @@ const Sfx = preload("res://game/audio.gd")
 const Feel = preload("res://game/feel.gd")
 const VfxArt = preload("res://tools/vfx_art.gd")
 const DepthArt = preload("res://tools/depth_art.gd")
+const WorldArt = preload("res://tools/world_art.gd")
 
 const SAVE_PATH := "user://lantern_debt.save"
 const GROUND_Y := 240.0
@@ -28,6 +29,7 @@ var shot_n := 0
 var feel: RefCounted
 var fx_tex: Dictionary = {} # slash/spark/dust frames + fx_digit_0..9
 var depth_tex: Dictionary = {} # Phase 2: parallax background layers + light shaft
+var world_tex: Dictionary = {} # Phase 3: slope + floating island, grid proof (visual only)
 var feel_frame := 0
 var feel_acc := 0.0
 var swing_t := 0.0 # seconds left showing the slash arc
@@ -56,6 +58,9 @@ func _ready() -> void:
 	for n in depth:
 		if String(n).begins_with("bg_") or n == "fx_light_shaft":
 			depth_tex[n] = ImageTexture.create_from_image(depth[n])
+	var world: Dictionary = WorldArt.build()
+	for n in ["world_slope_right", "world_island_small"]:
+		world_tex[n] = ImageTexture.create_from_image(world[n])
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -170,6 +175,12 @@ func _draw() -> void:
 		draw_texture_rect(depth_tex["fx_light_shaft"], Rect2(s.player_x - 40, 0, 80, GROUND_Y), false, Color(1, 1, 1, 0.5))
 	for i in range(40):
 		draw_texture_rect(tile_tex, Rect2(i * 16, GROUND_Y, 16, 16), false)
+	# Phase 3 world proof: a slope sitting on the 16px grid and a floating island.
+	# Visual only: these pieces have no collision in the slice yet.
+	if world_tex.has("world_slope_right"):
+		draw_texture_rect(world_tex["world_slope_right"], Rect2(32 * 16, GROUND_Y - 16, 16, 16), false)
+	if world_tex.has("world_island_small"):
+		draw_texture_rect(world_tex["world_island_small"], Rect2(28 * 16, GROUND_Y - 112, 32, 32), false)
 	# zone marker + exit
 	if s.zone < GameState.BOSS_ZONE:
 		draw_rect(Rect2(GameState.EXIT_X, GROUND_Y - 48, 6, 48), Color("3d5a80"))
