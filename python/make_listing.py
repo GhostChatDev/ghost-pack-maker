@@ -47,11 +47,11 @@ def cover(b: Path, out: Path) -> None:
     anims = json.loads((pack / "animations.json").read_text())
     singles = pack / "singles"
     im = Image.new("RGB", (1280, 720), BG)
-    # real background layers, stretched to fill, far to near
+    # real background layers, scaled exactly 2x to fill 1280x720, far to near
     order = [n for n in sorted(layers) if n.startswith("bg_court") and not n.endswith("_fore")]
     for n in order:
         l = Image.open(pack / layers[n]["file"]).convert("RGBA")
-        l = l.resize((1280, 720), Image.NEAREST)
+        l = l.resize((l.width * 2, l.height * 2), Image.NEAREST)
         im.paste(l, (0, 0), l)
     # real ground row along the bottom
     for i, x in enumerate(range(0, 1280, 96)):

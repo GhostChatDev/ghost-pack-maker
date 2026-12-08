@@ -13,7 +13,7 @@ func _init() -> void:
 			if not art.has(key):
 				print("FAIL: missing layer " + key)
 				fails += 1
-			elif (art[key] as Image).get_size() != Vector2i(256, 144):
+			elif (art[key] as Image).get_size() != Vector2i(640, 360):
 				print("FAIL: %s wrong size" % key)
 				fails += 1
 		if not art.has("bg_%s_fore" % b):
