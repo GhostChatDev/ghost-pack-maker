@@ -18,6 +18,11 @@ func _init() -> void:
 	for need in ["atlas.png", "atlas.json", "animations.json", "LICENSE.txt", "README.txt"]:
 		_check(need in files, "missing file " + need)
 
+	if "README.txt" in files:
+		var readme: String = z.read_file("README.txt").get_string_from_utf8()
+		_check("Default Texture Filter" in readme and "CanvasItem" in readme, "README.txt must name the Godot 4 filter settings")
+		_check(not ("Import atlas.png" in readme), "README.txt still tells buyers to set a filter at import (Godot 4 has no such option)")
+
 	var atlas := Image.new()
 	_check(atlas.load_png_from_buffer(z.read_file("atlas.png")) == OK, "atlas.png does not open")
 	var aj: Variant = JSON.parse_string(z.read_file("atlas.json").get_string_from_utf8())

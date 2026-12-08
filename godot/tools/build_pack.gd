@@ -287,4 +287,4 @@ func _license() -> String:
 
 
 func _readme(names: Array, packed: Dictionary) -> String:
-	return "%s v%s\n\n%d images, 16x16 px, one atlas (atlas.png + atlas.json).\n\nSetup in 3 steps (Godot 4):\n1. Copy this folder into your project.\n2. Import atlas.png and set Texture Filter to Nearest.\n3. Use animations.json for frame names and speeds (crab_walk 8 fps, coin_spin 10 fps).\n\nFolder singles/ has every image on its own.\n" % [PACK_NAME, PACK_VERSION, names.size()]
+	return "%s v%s\n\n%d images, 16x16 px, one atlas (atlas.png + atlas.json).\n\nSetup in 3 steps (Godot 4):\n1. Copy this folder into your project.\n2. For sharp pixels, open Project > Project Settings > Rendering > Textures and set Canvas Textures > Default Texture Filter to Nearest. (Or select one node and set CanvasItem > Texture > Filter to Nearest.)\n3. Use animations.json for frame names and speeds (crab_walk 8 fps, coin_spin 10 fps).\n\nFolder singles/ has every image on its own.\n" % [PACK_NAME, PACK_VERSION, names.size()]
