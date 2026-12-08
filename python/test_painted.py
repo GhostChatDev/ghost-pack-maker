@@ -71,12 +71,14 @@ def main(path: str) -> None:
                                 / len(range(0, im.width, 16))) for c in range(3)) for y in ys]
             check(len(set(rows)) >= 4, "%s varies top to bottom (gradient/content)" % n)
         near = Image.open(io.BytesIO(z.read(meta["paint_near"]["file"]))).convert("RGBA")
-        warm = any(p[2] == 4 and p[1][3] > 40 and p[1][0] > p[1][2] + 20
-                   for p in near.getcolors(maxcolors=near.width * near.height))
+        # getcolors() yields (count, (r, g, b, a)) pairs.
+        warm = any(count > 4 and px[3] > 40 and px[0] > px[2] + 20
+                   for count, px in near.getcolors(maxcolors=near.width * near.height))
         check(warm, "paint_near has warm bark/light pixels (not blank or all-cool)")
         mid = Image.open(io.BytesIO(z.read(meta["paint_mid"]["file"]))).convert("RGBA")
-        mist = [p[1] for p in mid.getcolors(maxcolors=mid.width * mid.height) if p[2] == 4 and 10 < p[1][3] < 120]
-        check(any(p[2] > p[1][0] for p in mist), "paint_mid haze is cool/cyan, not near-black")
+        mist = [px for count, px in mid.getcolors(maxcolors=mid.width * mid.height)
+                if count > 4 and 10 < px[3] < 120]
+        check(any(p[2] > p[0] for p in mist), "paint_mid haze is cool/cyan, not near-black")
         readme = z.read("README.txt").decode()
         check("painted" in readme.lower(), "README explains the painted style")
     print("PAINTED TESTS: %d checks, %d failed" % (checks, failed))
