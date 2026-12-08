@@ -169,7 +169,7 @@ P("sphere", "tuft", (0.16, -0.05, 0.865), (0.03, 0.028, 0.03), "hair", bone="hea
 EYES = []
 for s, y in (("f", -0.048), ("b", 0.048)):
     EYES.append(P("sphere", f"eye_{s}", (0.19, y, 0.81),
-                  (0.026, 0.026, 0.025), "eye", bone="head"))
+                  (0.030, 0.030, 0.028), "eye", bone="head"))
     EYES.append(P("sphere", f"eyedot_{s}", (0.209, y - 0.008, 0.822),
                   (0.014, 0.014, 0.014), "white", bone="head"))
 P("sphere", "smile", (0.196, -0.01, 0.752), (0.009, 0.024, 0.010), "eye",
@@ -260,13 +260,13 @@ def pose(angles, bob=0.0, blink=False, lift=0.0):
         B = arm.data.bones[name].matrix_local.to_3x3()
         R = Matrix.Rotation(math.radians(deg), 3, "Y")
         arm.pose.bones[name].rotation_quaternion = (B.inverted() @ R @ B).to_quaternion()
-    # blink: squash the eye's local Y (bone-parent space: bone axis is +Z,
-    # so local Y = world up) into a closed lid line for this frame only.
-    # scale.z would flatten toward the camera and never read as a blink.
+    # blink: squash the eye's local Z (world UP — bone-parent space is
+    # rotated, so the old scale.y flattened it sideways and the blink never
+    # read) into a closed lid line; hide the white dot for this frame only.
     for o in EYES:
         o.hide_render = blink and o.name.startswith("eyedot")
         if o.name.startswith("eye_"):
-            o.scale.y = 0.005 if blink else 0.026
+            o.scale.z = 0.006 if blink else 0.028
     bpy.context.view_layer.update()
 
 

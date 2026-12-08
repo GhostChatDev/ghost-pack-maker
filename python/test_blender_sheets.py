@@ -92,15 +92,19 @@ prev = Image.open(os.path.join(OUT, "preview_hero.png"))
 check(prev.width >= 1000 and prev.height >= 600, "large preview exists")
 
 # The idle blink must be visible: frame 4's closed lid removes eye pixels
-# from the head region (top third of the cell), not just sub-pixel noise.
+# from the FACE band. The face sits at z~0.8 of the ~1.6-tall trim box, so
+# its eyes are near rows 38-58 of the 96px cell (rows 0-32 are the staff
+# hook and lantern). One eye is visible in side view (~5-8 dark px), so the
+# honest threshold is a drop of >= 3 dark px vs the mean of the other frames.
 a, im = SHEETS["idle"]
-head_dark = []
+face_dark = []
 for i in range(a["frames"]):
-    f = im.crop((i * a["frame_w"], 0, (i + 1) * a["frame_w"], 32))
-    head_dark.append(sum(1 for p in px(f) if p[3] and p[:3] == OUTLINE))
-others = sum(v for i, v in enumerate(head_dark) if i != 4) / (a["frames"] - 1)
-check(head_dark[4] <= others - 12,
-      f"idle frame 4 blink closes the eyes ({head_dark[4]} vs ~{others:.0f} dark px)")
+    f = im.crop((i * a["frame_w"], 38, (i + 1) * a["frame_w"], 58))
+    face_dark.append(sum(1 for p in px(f) if p[3] and p[:3] == OUTLINE))
+others = sum(v for i, v in enumerate(face_dark) if i != 4) / (a["frames"] - 1)
+print(f"face-band dark px per idle frame: {face_dark}")
+check(face_dark[4] <= others - 3,
+      f"idle frame 4 blink closes the eyes ({face_dark[4]} vs ~{others:.0f} dark px)")
 
 if FAILS:
     print(f"{len(FAILS)} CHECK(S) FAILED")
