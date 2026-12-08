@@ -158,54 +158,57 @@ P("cyl", "fold_f", (-0.16, -0.16, 0.50), (0.022, 0.01, 0.28), "fold",
   rot=(0, math.radians(10), 0), bone="cloak")
 P("cyl", "fold_b", (-0.18, 0.15, 0.48), (0.022, 0.01, 0.26), "fold",
   rot=(0, math.radians(12), 0), bone="cloak")
-# --- head INSIDE the hood: rim pulled back so the face front stays open ----
+# --- head INSIDE the hood: smooth opening (no rim bumps), face yawed 35 deg
+# toward the viewer so BOTH big eyes read from the side camera. --------------
 P("sphere", "hood", (-0.05, 0, 0.82), (0.17, 0.16, 0.17), "hood", bone="head")
 P("cone", "hoodtip", (-0.17, 0, 0.93), (0.075, 0.07, 0.17), "hood",
   rot=(0, math.radians(-115), 0), bone="head")
-P("sphere", "hoodrim", (0.0, 0, 0.82), (0.05, 0.135, 0.15), "hood", bone="head")
-P("sphere", "face", (0.10, 0, 0.80), (0.105, 0.10, 0.11), "skin", bone="head")
-P("sphere", "fringe", (0.115, 0, 0.885), (0.095, 0.098, 0.04), "hair", bone="head")
-P("sphere", "tuft", (0.16, -0.05, 0.865), (0.03, 0.028, 0.03), "hair", bone="head")
+P("sphere", "face", (0.10, -0.015, 0.80), (0.105, 0.10, 0.11), "skin", bone="head")
+P("sphere", "fringe", (0.15, -0.04, 0.885), (0.10, 0.095, 0.04), "hair",
+  rot=(0, 0, math.radians(-35)), bone="head")
+P("sphere", "tuft", (0.21, -0.08, 0.868), (0.03, 0.028, 0.03), "hair", bone="head")
 EYES = []
-for s, y in (("f", -0.048), ("b", 0.048)):
-    EYES.append(P("sphere", f"eye_{s}", (0.19, y, 0.81),
-                  (0.032, 0.030, 0.030), "eye", bone="head"))
+# yawed face: near eye left on screen, far eye right — both fully visible.
+for s, (ex, ey) in (("f", (0.145, -0.092)), ("b", (0.203, -0.030))):
+    EYES.append(P("sphere", f"eye_{s}", (ex, ey, 0.81),
+                  (0.040, 0.038, 0.040), "eye", bone="head"))
     # highlight sits INSIDE the eye silhouette (x,z) but fully in FRONT of
     # it along the camera axis (-Y), so the whole white disc is visible.
-    dot = P("sphere", f"eyedot_{s}", (0.20, y - 0.035, 0.818),
+    dot = P("sphere", f"eyedot_{s}", (ex + 0.005, ey - 0.036, 0.822),
             (0.021, 0.021, 0.021), "white", bone="head")
     EYES.append(dot)
-P("sphere", "smile", (0.196, -0.01, 0.752), (0.009, 0.024, 0.010), "eye",
-  rot=(0, math.radians(-15), 0), bone="head")
+P("sphere", "smile", (0.175, -0.068, 0.755), (0.010, 0.026, 0.010), "eye",
+  rot=(0, 0, math.radians(-35)), bone="head")
 # --- arms + gloves -----------------------------------------------------------
-P("sphere", "sleeve_f", (0.14, -0.13, 0.51), (0.12, 0.045, 0.048), "cloak", bone="arm_f")
-P("sphere", "glove_f", (0.27, -0.13, 0.49), (0.052, 0.052, 0.052), "glove", bone="arm_f")
-P("sphere", "sleeve_b", (-0.03, 0.13, 0.44), (0.05, 0.045, 0.12), "cloak", bone="arm_b")
-P("sphere", "glove_b", (-0.03, 0.13, 0.315), (0.048, 0.048, 0.048), "glove", bone="arm_b")
+# Staff arm is the FAR arm (y +0.13): shaft and lantern pass behind the face.
+P("sphere", "sleeve_f", (0.14, 0.13, 0.51), (0.12, 0.045, 0.048), "cloak", bone="arm_f")
+P("sphere", "glove_f", (0.27, 0.13, 0.49), (0.052, 0.052, 0.052), "glove", bone="arm_f")
+P("sphere", "sleeve_b", (-0.03, -0.13, 0.44), (0.05, 0.045, 0.12), "cloak", bone="arm_b")
+P("sphere", "glove_b", (-0.03, -0.13, 0.315), (0.048, 0.048, 0.048), "glove", bone="arm_b")
 # --- twisted staff, hooked top, double-size lantern -------------------------
 for j, z in enumerate([0.18, 0.35, 0.57, 0.79, 1.01, 1.23, 1.41]):
     dx = 0.016 * math.sin(j * 1.4)
     tilt = 7 * math.cos(j * 1.4)
-    P("cyl", f"shaft{j}", (0.30 + dx, -0.13, z), (0.026, 0.026, 0.24), "wood",
+    P("cyl", f"shaft{j}", (0.30 + dx, 0.13, z), (0.026, 0.026, 0.24), "wood",
       rot=(0, math.radians(tilt), 0), bone="staff")
-P("sphere", "knot0", (0.316, -0.13, 0.46), (0.034, 0.03, 0.03), "wood", bone="staff")
-P("sphere", "knot1", (0.284, -0.13, 0.90), (0.034, 0.03, 0.03), "wood", bone="staff")
-P("cyl", "hook0", (0.345, -0.13, 1.53), (0.02, 0.02, 0.14), "wood",
+P("sphere", "knot0", (0.316, 0.13, 0.46), (0.034, 0.03, 0.03), "wood", bone="staff")
+P("sphere", "knot1", (0.284, 0.13, 0.90), (0.034, 0.03, 0.03), "wood", bone="staff")
+P("cyl", "hook0", (0.345, 0.13, 1.53), (0.02, 0.02, 0.14), "wood",
   rot=(0, math.radians(55), 0), bone="staff")
-P("cyl", "hook1", (0.42, -0.13, 1.565), (0.018, 0.018, 0.10), "wood",
+P("cyl", "hook1", (0.42, 0.13, 1.565), (0.018, 0.018, 0.10), "wood",
   rot=(0, math.radians(105), 0), bone="staff")
-P("cyl", "hook2", (0.465, -0.13, 1.52), (0.015, 0.015, 0.09), "wood",
+P("cyl", "hook2", (0.465, 0.13, 1.52), (0.015, 0.015, 0.09), "wood",
   rot=(0, math.radians(160), 0), bone="staff")
-P("cyl", "link", (0.465, -0.13, 1.45), (0.009, 0.009, 0.06), "metal", bone="lantern")
-P("cone", "lantop", (0.465, -0.13, 1.395), (0.085, 0.085, 0.055), "metal", bone="lantern")
-P("sphere", "lanfinial", (0.465, -0.13, 1.43), (0.02, 0.02, 0.02), "metal", bone="lantern")
+P("cyl", "link", (0.465, 0.13, 1.45), (0.009, 0.009, 0.06), "metal", bone="lantern")
+P("cone", "lantop", (0.465, 0.13, 1.395), (0.085, 0.085, 0.055), "metal", bone="lantern")
+P("sphere", "lanfinial", (0.465, 0.13, 1.43), (0.02, 0.02, 0.02), "metal", bone="lantern")
 for j, (dx, dy) in enumerate([(-0.075, -0.075), (0.075, -0.075),
                               (-0.075, 0.075), (0.075, 0.075)]):
-    P("cyl", f"lanpost{j}", (0.465 + dx, -0.13 + dy, 1.29),
+    P("cyl", f"lanpost{j}", (0.465 + dx, 0.13 + dy, 1.29),
       (0.012, 0.012, 0.17), "metal", bone="lantern")
-P("sphere", "lanflame", (0.465, -0.13, 1.29), (0.075, 0.075, 0.085), "glow", bone="lantern")
-P("sphere", "lancore", (0.465, -0.13, 1.29), (0.04, 0.04, 0.05), "ember", bone="lantern")
-P("sphere", "lanbase", (0.465, -0.13, 1.185), (0.08, 0.08, 0.03), "metal", bone="lantern")
+P("sphere", "lanflame", (0.465, 0.13, 1.29), (0.075, 0.075, 0.085), "glow", bone="lantern")
+P("sphere", "lancore", (0.465, 0.13, 1.29), (0.04, 0.04, 0.05), "ember", bone="lantern")
+P("sphere", "lanbase", (0.465, 0.13, 1.185), (0.08, 0.08, 0.03), "metal", bone="lantern")
 
 # --- skeleton: root/spine/head/cloak, thighs + shins, arms, staff, lantern --
 bpy.ops.object.armature_add(location=(0, 0, 0))
@@ -232,10 +235,10 @@ bone("cloak", (0, 0, 0.60), (-0.15, 0, 0.25), "spine")
 for s, y in (("f", -0.07), ("b", 0.07)):
     bone(f"leg_{s}", (0, y, 0.33), (0, y, 0.19), "root")
     bone(f"shin_{s}", (0, y, 0.19), (0, y, 0.03), f"leg_{s}")
-bone("arm_f", (0.03, -0.13, 0.53), (0.27, -0.13, 0.49), "spine")
-bone("arm_b", (-0.03, 0.13, 0.53), (-0.03, 0.13, 0.32), "spine")
-bone("staff", (0.30, -0.13, 0.05), (0.30, -0.13, 1.50), "arm_f")
-bone("lantern", (0.465, -0.13, 1.47), (0.465, -0.13, 1.19), "staff")
+bone("arm_f", (0.03, 0.13, 0.53), (0.27, 0.13, 0.49), "spine")
+bone("arm_b", (-0.03, -0.13, 0.53), (-0.03, -0.13, 0.32), "spine")
+bone("staff", (0.30, 0.13, 0.05), (0.30, 0.13, 1.50), "arm_f")
+bone("lantern", (0.465, 0.13, 1.47), (0.465, 0.13, 1.19), "staff")
 bpy.ops.object.mode_set(mode="OBJECT")
 
 # Bone-parent every part, keeping its built world transform.
@@ -269,7 +272,7 @@ def pose(angles, bob=0.0, blink=False, lift=0.0):
     for o in EYES:
         o.hide_render = blink and o.name.startswith("eyedot")
         if o.name.startswith("eye_"):
-            o.scale.z = 0.014 if blink else 0.030
+            o.scale.z = 0.014 if blink else 0.040
     if os.environ.get("QA_NO_BLINK"):
         # QA only: render frame 4 with the SAME pose but open eyes, so the
         # blink check can prove the dark-pixel drop comes from the lid,
@@ -277,7 +280,7 @@ def pose(angles, bob=0.0, blink=False, lift=0.0):
         for o in EYES:
             o.hide_render = False
             if o.name.startswith("eye_"):
-                o.scale.z = 0.030
+                o.scale.z = 0.040
     bpy.context.view_layer.update()
 
 
