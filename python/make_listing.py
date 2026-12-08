@@ -34,7 +34,7 @@ def cover(b: Path, out: Path) -> None:
     singles = pack / "singles"
     im = Image.new("RGB", (1280, 720), BG)
     # real background layers, stretched to fill, far to near
-    order = [n for n in sorted(layers) if n.startswith("bg_sunlit")]
+    order = [n for n in sorted(layers) if n.startswith("bg_court") and not n.endswith("_fore")]
     for n in order:
         l = Image.open(pack / layers[n]["file"]).convert("RGBA")
         l = l.resize((1280, 720), Image.NEAREST)
