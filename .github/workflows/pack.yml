@@ -55,6 +55,8 @@ jobs:
         run: |
           python3 python/test_depth.py out/ruins/mossbound-ruins.zip
           godot --headless --path godot --script res://game/test_depth.gd
+      - name: World pieces, biomes and decorations (Phase 3)
+        run: python3 python/test_world.py out/ruins/pack
       - name: Win chime and load feedback (review fixes)
         run: godot --headless --path godot --script res://game/test_main_feedback.gd
       - name: Input map actions (STEP 1)
