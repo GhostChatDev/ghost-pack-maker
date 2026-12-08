@@ -1,0 +1,17 @@
+{
+  "checks": 84,
+  "errors": 0,
+  "issues": [
+    {
+      "file": "tile_dark_stone.png",
+      "message": "seam score 36.0 (below 50)",
+      "severity": "warning"
+    },
+    {
+      "file": "tile_stone.png",
+      "message": "seam score 35.2 (below 50)",
+      "severity": "warning"
+    }
+  ],
+  "warnings": 2
+}

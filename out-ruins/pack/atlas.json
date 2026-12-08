@@ -1,0 +1,415 @@
+{
+  "frames": {
+    "decor_broken_pillar": {
+      "frame": {
+        "h": 12,
+        "w": 6,
+        "x": 51,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 12,
+        "w": 6,
+        "x": 5,
+        "y": 4
+      },
+      "trimmed": true
+    },
+    "decor_crystal": {
+      "frame": {
+        "h": 12,
+        "w": 8,
+        "x": 59,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 12,
+        "w": 8,
+        "x": 4,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "decor_fern": {
+      "frame": {
+        "h": 11,
+        "w": 8,
+        "x": 81,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 11,
+        "w": 8,
+        "x": 4,
+        "y": 4
+      },
+      "trimmed": true
+    },
+    "decor_flowers": {
+      "frame": {
+        "h": 13,
+        "w": 11,
+        "x": 38,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 13,
+        "w": 11,
+        "x": 3,
+        "y": 3
+      },
+      "trimmed": true
+    },
+    "decor_lantern": {
+      "frame": {
+        "h": 12,
+        "w": 10,
+        "x": 69,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 12,
+        "w": 10,
+        "x": 3,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "decor_mushrooms": {
+      "frame": {
+        "h": 9,
+        "w": 12,
+        "x": 38,
+        "y": 36
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 9,
+        "w": 12,
+        "x": 2,
+        "y": 5
+      },
+      "trimmed": true
+    },
+    "decor_pillar_base": {
+      "frame": {
+        "h": 16,
+        "w": 10,
+        "x": 2,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 16,
+        "w": 10,
+        "x": 3,
+        "y": 0
+      },
+      "trimmed": true
+    },
+    "decor_pillar_middle": {
+      "frame": {
+        "h": 16,
+        "w": 6,
+        "x": 14,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 16,
+        "w": 6,
+        "x": 5,
+        "y": 0
+      },
+      "trimmed": true
+    },
+    "decor_pillar_top": {
+      "frame": {
+        "h": 16,
+        "w": 10,
+        "x": 22,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 16,
+        "w": 10,
+        "x": 3,
+        "y": 0
+      },
+      "trimmed": true
+    },
+    "decor_rubble": {
+      "frame": {
+        "h": 6,
+        "w": 12,
+        "x": 52,
+        "y": 36
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 6,
+        "w": 12,
+        "x": 2,
+        "y": 8
+      },
+      "trimmed": true
+    },
+    "decor_vine": {
+      "frame": {
+        "h": 16,
+        "w": 8,
+        "x": 34,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 16,
+        "w": 8,
+        "x": 4,
+        "y": 0
+      },
+      "trimmed": true
+    },
+    "ground_left": {
+      "frame": {
+        "h": 14,
+        "w": 16,
+        "x": 80,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 14,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "ground_middle": {
+      "frame": {
+        "h": 14,
+        "w": 16,
+        "x": 98,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 14,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "ground_right": {
+      "frame": {
+        "h": 14,
+        "w": 16,
+        "x": 2,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 14,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "ground_single": {
+      "frame": {
+        "h": 14,
+        "w": 16,
+        "x": 20,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 14,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "platform_left": {
+      "frame": {
+        "h": 10,
+        "w": 16,
+        "x": 91,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 10,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "platform_middle": {
+      "frame": {
+        "h": 10,
+        "w": 16,
+        "x": 109,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 10,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "platform_right": {
+      "frame": {
+        "h": 10,
+        "w": 16,
+        "x": 2,
+        "y": 36
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 10,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "platform_single": {
+      "frame": {
+        "h": 10,
+        "w": 16,
+        "x": 20,
+        "y": 36
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 10,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "tile_dark_stone": {
+      "frame": {
+        "h": 16,
+        "w": 16,
+        "x": 44,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 16,
+        "w": 16,
+        "x": 0,
+        "y": 0
+      },
+      "trimmed": false
+    },
+    "tile_stone": {
+      "frame": {
+        "h": 16,
+        "w": 16,
+        "x": 62,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 16,
+        "w": 16,
+        "x": 0,
+        "y": 0
+      },
+      "trimmed": false
+    }
+  },
+  "meta": {
+    "app": "Ghost Pack Maker",
+    "filter": "nearest",
+    "image": "atlas.png",
+    "pack": "Mossbound Ruins",
+    "scale": "1",
+    "size": {
+      "h": 64,
+      "w": 128
+    },
+    "version": "1.0.0"
+  }
+}

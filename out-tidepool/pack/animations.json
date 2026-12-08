@@ -1,0 +1,22 @@
+{
+  "coin_spin": {
+    "fps": 10,
+    "frames": [
+      "coin_spin_01",
+      "coin_spin_02",
+      "coin_spin_03",
+      "coin_spin_04"
+    ],
+    "loop": true
+  },
+  "crab_walk": {
+    "fps": 8,
+    "frames": [
+      "crab_walk_01",
+      "crab_walk_02",
+      "crab_walk_03",
+      "crab_walk_04"
+    ],
+    "loop": true
+  }
+}
