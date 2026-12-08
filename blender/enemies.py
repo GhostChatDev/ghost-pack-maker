@@ -254,7 +254,7 @@ def golem_walk(i, n=6):
     sf = math.sin(t)
     angles = {"leg_f": 16 * sf, "leg_b": -16 * sf,
               "arm_f": -8 * sf, "arm_b": 8 * sf,
-              "head": 1.5 * math.sin(2 * t), "spine": 3 + 1.5 * math.sin(2 * t)}
+              "head": 2 * math.sin(t + 0.4), "spine": 3 + 1.5 * math.sin(2 * t)}
     lift = max(0.0, -golem_foot_bottom(math.radians(16 * sf)),
                -golem_foot_bottom(math.radians(-16 * sf)))
     return angles, 0.018 * abs(math.sin(2 * t)), lift
@@ -307,11 +307,11 @@ def build_crawler():
 
 def crawler_idle(i, n=6):
     t = 2 * math.pi * i / n
-    angles = {"head": 3 * math.sin(t)}
+    angles = {"head": 5 * math.sin(t + 0.3)}
     for s in ("f", "b"):
         for k in range(3):
-            angles[f"leg_{s}{k}"] = 2.5 * math.sin(t + k * 1.1 + (0 if s == "f" else math.pi))
-    return angles, 0.008 * math.sin(t), 0.0
+            angles[f"leg_{s}{k}"] = 4 * math.sin(t + k * 1.1 + (0 if s == "f" else math.pi))
+    return angles, 0.012 * math.sin(t + 0.2), 0.0
 
 
 def crawler_scuttle(i, n=8):
@@ -319,10 +319,14 @@ def crawler_scuttle(i, n=8):
     angles = {"head": -4 + 2 * math.sin(2 * t), "spine": 3}
     for s in ("f", "b"):
         for k in range(3):
-            # tripod gait: alternating legs swing opposite phases
+            # tripod gait, legs yaw about Z so feet slide along the ground
+            # (constant height); the b side runs slightly late so opposite
+            # half-cycles never render identical frames.
             phase = t + (0 if (k + (0 if s == "f" else 1)) % 2 == 0 else math.pi)
-            angles[f"leg_{s}{k}"] = 22 * math.sin(phase)
-    return angles, 0.012 * abs(math.sin(2 * t)), 0.006
+            if s == "b":
+                phase += 0.55
+            angles[f"leg_{s}{k}"] = (20 * math.sin(phase), "Z")
+    return angles, 0.010 * math.sin(t) + 0.006 * abs(math.sin(2 * t)), 0.0
 
 # --- lamp moth: flying, cream wings, glowing abdomen, feathered antennae -----
 def build_moth():
