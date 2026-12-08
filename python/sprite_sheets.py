@@ -8,6 +8,7 @@ outline connected), snaps every pixel to the fixed 24-colour pack palette, write
 horizontal strips, a checkerboard preview and QA-checked metadata.
 """
 import json
+import math
 import os
 import sys
 
@@ -25,8 +26,12 @@ PALETTE = [
 ]
 assert len(PALETTE) == 24
 PAL = [tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) for h in PALETTE]
-HERO_H = 64
+HERO_H = 96
 ANIMS = {"idle": 6, "run": 8}
+GLOW_HOT = (0xFF, 0xF3, 0xB0)   # lantern flame core: glow centre marker
+GLOW_IN = (0xFF, 0xA9, 0x3A)    # ember ring
+GLOW_OUT = (0xFF, 0xDF, 0x80)   # warm outer ring
+GLOW_MARGIN = 80                # raw px of extra room right of the lantern
 
 
 def snap(px):
@@ -58,16 +63,43 @@ def shared_box(anims):
     return box
 
 
+def lantern_glow(cell):
+    """Warm pixel-art glow: two checkerboard-dithered rings around the flame,
+    drawn only on empty pixels so the character and outline stay untouched."""
+    px = cell.load()
+    pts = [(x, y) for y in range(cell.height) for x in range(cell.width)
+           if px[x, y][3] and px[x, y][:3] == GLOW_HOT]
+    if not pts:
+        return
+    cx = sum(p[0] for p in pts) / len(pts)
+    cy = sum(p[1] for p in pts) / len(pts)
+    fr = max(math.hypot(x - cx, y - cy) for x, y in pts)  # flame radius
+    r1, r2, r3 = fr + 4, fr + 8, fr + 12
+    for y in range(cell.height):
+        for x in range(cell.width):
+            if px[x, y][3]:
+                continue
+            d = math.hypot(x - cx, y - cy)
+            if d <= r3 and (x + y) % 2 == 0:
+                c = GLOW_IN if d <= r1 else (GLOW_OUT if d <= r2 else GLOW_IN)
+                if d > r2 and (x % 4 or y % 4):  # outer ring: sparser dither
+                    continue
+                px[x, y] = (*c, 255)
+
+
 def load_anim(imgs, box):
     w, h = box[2] - box[0], box[3] - box[1]
     scale = HERO_H / h
-    cw = max(1, round(w * scale)) + 4  # 2px breathing room each side
+    # extra room on the right so the lantern glow rings are never clipped
+    box2 = (box[0], box[1], box[2] + GLOW_MARGIN, box[3])
+    w2 = box2[2] - box2[0]
+    cw = max(1, round(w2 * scale)) + 4  # 2px breathing room each side
     frames = []
     for im in imgs:
-        crop = im.crop(box)
-        # BOX averages source pixels, so the ~1px outline survives the ~7x
+        crop = im.crop(box2)
+        # BOX averages source pixels, so the ~1px outline survives the ~5x
         # downscale instead of being sampled away like NEAREST did.
-        small = crop.resize((max(1, round(w * scale)), HERO_H), Image.BOX)
+        small = crop.resize((max(1, round(w2 * scale)), HERO_H), Image.BOX)
         cell = Image.new("RGBA", (cw, HERO_H), (0, 0, 0, 0))
         cell.paste(small, ((cw - small.width) // 2, 0))
         out = Image.new("RGBA", cell.size, (0, 0, 0, 0))
@@ -77,6 +109,7 @@ def load_anim(imgs, box):
                 p = src[x, y]
                 if p[3] >= 128:
                     dst[x, y] = (*snap(p), 255)
+        lantern_glow(out)
         frames.append(out)
     return frames
 

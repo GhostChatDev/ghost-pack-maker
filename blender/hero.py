@@ -1,10 +1,12 @@
 """Mossbound Ruins hero: an original lantern keeper, built and rendered with bpy.
 
-Smooth rounded parts on a simple armature (bone-parented), two-tone cel
-materials lit from the upper left (warm key like the ruins scene), Freestyle
-dark outlines, orthographic side camera, transparent film, Cycles on CPU.
-Raw 512px frames go to <outdir>/raw; python/sprite_sheets.py turns them into
-64px-tall, 24-colour pixel-art sheets.
+v2 (matches the character sheet): face with dotted eyes + smile inside a
+pointed hood, torn cloak with folds, brown tunic + belt + chest strap +
+satchel, gloves, big round boots, twisted staff with a hooked top and a
+double-size lantern. Thigh+shin bones give the run a real kick-up.
+Two-tone cel materials, Freestyle dark outlines, orthographic side camera,
+transparent film, Cycles on CPU. Raw 512px frames go to <outdir>/raw;
+python/sprite_sheets.py makes 96px-tall, 24-colour pixel-art sheets.
 
 Run:  blender --background --python blender/hero.py -- out-blender
   or: python3.11 blender/hero.py out-blender   (bpy pip module, used in CI)
@@ -29,7 +31,7 @@ C = {
     "cloak_lit": "#D97B3F", "skin": "#F4C39A", "skin_dark": "#D19A6E",
     "hair": "#5C3A24", "wood": "#8C5B3C", "wood_dark": "#5F3D28",
     "pants": "#3A3A44", "glow": "#FFDF80", "glow_hot": "#FFF3B0",
-    "ember": "#FFA93A", "metal": "#4A3A2E",
+    "ember": "#FFA93A", "metal": "#4A3A2E", "white": "#FFFFFF",
 }
 
 
@@ -85,14 +87,19 @@ def glow_mat(name, hexv):
 M = {
     "cloak": toon_mat("cloak", C["cloak"], C["cloak_dark"]),
     "hood": toon_mat("hood", C["cloak_lit"], C["cloak"]),
+    "fold": toon_mat("fold", C["cloak_dark"], C["wood_dark"]),
+    "tunic": toon_mat("tunic", C["wood"], C["wood_dark"]),
     "skin": toon_mat("skin", C["skin"], C["skin_dark"]),
     "hair": toon_mat("hair", C["hair"], C["outline"]),
     "wood": toon_mat("wood", C["wood"], C["wood_dark"]),
+    "leather": toon_mat("leather", C["wood_dark"], C["outline"]),
+    "glove": toon_mat("glove", C["wood_dark"], C["wood"]),
     "pants": toon_mat("pants", C["pants"], C["outline"]),
     "metal": toon_mat("metal", C["metal"], C["outline"]),
     "glow": glow_mat("glow", C["glow_hot"]),
     "ember": glow_mat("ember", C["glow"]),
     "eye": glow_mat("eye", C["outline"]),
+    "white": glow_mat("white", C["white"]),
 }
 
 
@@ -122,39 +129,81 @@ def P(*a, bone, **kw):
     return o
 
 
-# --- body (faces +X, camera looks from -Y) ---------------------------------
-P("sphere", "boot_f", (0.03, -0.07, 0.05), (0.10, 0.055, 0.05), "wood", bone="leg_f")
-P("sphere", "boot_b", (0.03, 0.07, 0.05), (0.10, 0.055, 0.05), "wood", bone="leg_b")
-P("cyl", "leg_f", (0, -0.07, 0.18), (0.035, 0.035, 0.18), "pants", bone="leg_f")
-P("cyl", "leg_b", (0, 0.07, 0.18), (0.035, 0.035, 0.18), "pants", bone="leg_b")
-P("sphere", "tunic", (0, 0, 0.42), (0.15, 0.13, 0.20), "cloak", bone="spine")
-P("cyl", "belt", (0, 0, 0.34), (0.148, 0.128, 0.035), "wood", bone="spine")
-P("cone", "cloak", (-0.06, 0, 0.50), (0.23, 0.20, 0.44), "cloak", bone="cloak")
-P("sphere", "hood", (-0.04, 0, 0.82), (0.16, 0.15, 0.16), "hood", bone="head")
-P("sphere", "face", (0.10, 0, 0.79), (0.11, 0.105, 0.115), "skin", bone="head")
-P("sphere", "fringe", (0.09, 0, 0.885), (0.105, 0.10, 0.04), "hair", bone="head")
-P("sphere", "eye_f", (0.208, -0.045, 0.80), (0.021, 0.021, 0.026), "eye", bone="head")
-P("sphere", "eye_b", (0.208, 0.045, 0.80), (0.021, 0.021, 0.026), "eye", bone="head")
-P("sphere", "sleeve_f", (0.14, -0.13, 0.51), (0.12, 0.042, 0.045), "cloak", bone="arm_f")
-P("sphere", "hand_f", (0.27, -0.13, 0.49), (0.045, 0.045, 0.045), "skin", bone="arm_f")
-P("sphere", "sleeve_b", (-0.03, 0.13, 0.44), (0.05, 0.042, 0.12), "cloak", bone="arm_b")
-P("sphere", "hand_b", (-0.03, 0.13, 0.32), (0.042, 0.042, 0.042), "skin", bone="arm_b")
-P("sphere", "satchel", (0.02, -0.16, 0.32), (0.075, 0.045, 0.06), "wood", bone="spine")
-# --- staff + lantern --------------------------------------------------------
-P("cyl", "shaft", (0.30, -0.13, 0.76), (0.022, 0.022, 1.46), "wood", bone="staff")
-P("sphere", "knob", (0.30, -0.13, 1.50), (0.035, 0.035, 0.035), "wood", bone="staff")
-P("cyl", "hook", (0.36, -0.13, 1.47), (0.017, 0.017, 0.16), "wood",
-  rot=(0, math.radians(60), 0), bone="staff")
-P("cyl", "link", (0.41, -0.13, 1.41), (0.008, 0.008, 0.06), "metal", bone="lantern")
-P("cone", "lantop", (0.41, -0.13, 1.375), (0.05, 0.05, 0.04), "metal", bone="lantern")
-for j, (dx, dy) in enumerate([(-0.045, -0.045), (0.045, -0.045),
-                              (-0.045, 0.045), (0.045, 0.045)]):
-    P("cyl", f"lanpost{j}", (0.41 + dx, -0.13 + dy, 1.30),
-      (0.009, 0.009, 0.11), "metal", bone="lantern")
-P("sphere", "lanflame", (0.41, -0.13, 1.30), (0.045, 0.045, 0.052), "glow", bone="lantern")
-P("sphere", "lanbase", (0.41, -0.13, 1.24), (0.045, 0.045, 0.02), "metal", bone="lantern")
+# --- legs: big round boots + cuffs, thigh and shin --------------------------
+for s, y, bn in (("f", -0.07, "shin_f"), ("b", 0.07, "shin_b")):
+    P("sphere", f"boot_{s}", (0.045, y, 0.065), (0.13, 0.075, 0.065), "wood", bone=bn)
+    P("cyl", f"cuff_{s}", (0.0, y, 0.135), (0.062, 0.062, 0.05), "leather", bone=bn)
+    P("cyl", f"shin_{s}", (0, y, 0.12), (0.033, 0.033, 0.11), "pants", bone=bn)
+    P("cyl", f"thigh_{s}", (0, y, 0.26), (0.038, 0.038, 0.13), "pants",
+      bone=f"leg_{s}")
+# --- brown tunic, belt + buckle, chest strap, satchel -----------------------
+P("sphere", "tunic", (0, 0, 0.43), (0.155, 0.135, 0.20), "tunic", bone="spine")
+P("cyl", "belt", (0, 0, 0.345), (0.152, 0.132, 0.035), "leather", bone="spine")
+P("sphere", "buckle", (0.15, -0.02, 0.345), (0.02, 0.02, 0.02), "ember", bone="spine")
+P("cyl", "strap", (0.03, -0.138, 0.48), (0.016, 0.007, 0.32), "leather",
+  rot=(0, math.radians(-20), 0), bone="spine")
+P("sphere", "satchel", (0.0, -0.16, 0.31), (0.08, 0.05, 0.065), "wood", bone="spine")
+P("sphere", "satchel_flap", (0.0, -0.19, 0.335), (0.075, 0.02, 0.04), "leather",
+  bone="spine")
+# --- cloak: torn bottom edge + two darker folds, flies back in run ----------
+P("cone", "cloak", (-0.07, 0, 0.52), (0.24, 0.205, 0.46), "cloak", bone="cloak")
+for j, (dx, dy, dz) in enumerate([(-0.30, -0.14, 0.14), (-0.33, -0.05, 0.10),
+                                  (-0.31, 0.05, 0.13), (-0.27, 0.14, 0.10),
+                                  (-0.14, -0.185, 0.16), (-0.15, 0.185, 0.15),
+                                  (-0.02, -0.19, 0.20)]):
+    P("cone", f"tear{j}", (dx, dy, dz), (0.045, 0.04, 0.09),
+      "cloak", rot=(0, math.radians(180), 0), bone="cloak")
+P("cyl", "fold_f", (-0.16, -0.16, 0.50), (0.022, 0.01, 0.28), "fold",
+  rot=(0, math.radians(10), 0), bone="cloak")
+P("cyl", "fold_b", (-0.18, 0.15, 0.48), (0.022, 0.01, 0.26), "fold",
+  rot=(0, math.radians(12), 0), bone="cloak")
+# --- head INSIDE the hood: face sunk back, hood rim around it ---------------
+P("sphere", "hood", (-0.05, 0, 0.82), (0.17, 0.16, 0.17), "hood", bone="head")
+P("cone", "hoodtip", (-0.17, 0, 0.93), (0.075, 0.07, 0.17), "hood",
+  rot=(0, math.radians(-115), 0), bone="head")
+P("sphere", "hoodrim", (0.075, 0, 0.82), (0.05, 0.135, 0.15), "hood", bone="head")
+P("sphere", "face", (0.06, 0, 0.80), (0.105, 0.10, 0.11), "skin", bone="head")
+P("sphere", "fringe", (0.075, 0, 0.885), (0.095, 0.098, 0.038), "hair", bone="head")
+P("sphere", "tuft", (0.125, -0.05, 0.865), (0.03, 0.028, 0.03), "hair", bone="head")
+EYES = []
+for s, y in (("f", -0.048), ("b", 0.048)):
+    EYES.append(P("sphere", f"eye_{s}", (0.152, y, 0.81),
+                  (0.019, 0.019, 0.025), "eye", bone="head"))
+    EYES.append(P("sphere", f"eyedot_{s}", (0.166, y - 0.006, 0.822),
+                  (0.007, 0.007, 0.008), "white", bone="head"))
+P("sphere", "smile", (0.156, -0.01, 0.756), (0.007, 0.02, 0.008), "eye",
+  rot=(0, math.radians(-15), 0), bone="head")
+# --- arms + gloves -----------------------------------------------------------
+P("sphere", "sleeve_f", (0.14, -0.13, 0.51), (0.12, 0.045, 0.048), "cloak", bone="arm_f")
+P("sphere", "glove_f", (0.27, -0.13, 0.49), (0.052, 0.052, 0.052), "glove", bone="arm_f")
+P("sphere", "sleeve_b", (-0.03, 0.13, 0.44), (0.05, 0.045, 0.12), "cloak", bone="arm_b")
+P("sphere", "glove_b", (-0.03, 0.13, 0.315), (0.048, 0.048, 0.048), "glove", bone="arm_b")
+# --- twisted staff, hooked top, double-size lantern -------------------------
+for j, z in enumerate([0.13, 0.35, 0.57, 0.79, 1.01, 1.23, 1.41]):
+    dx = 0.016 * math.sin(j * 1.4)
+    tilt = 7 * math.cos(j * 1.4)
+    P("cyl", f"shaft{j}", (0.30 + dx, -0.13, z), (0.026, 0.026, 0.24), "wood",
+      rot=(0, math.radians(tilt), 0), bone="staff")
+P("sphere", "knot0", (0.316, -0.13, 0.46), (0.034, 0.03, 0.03), "wood", bone="staff")
+P("sphere", "knot1", (0.284, -0.13, 0.90), (0.034, 0.03, 0.03), "wood", bone="staff")
+P("cyl", "hook0", (0.345, -0.13, 1.53), (0.02, 0.02, 0.14), "wood",
+  rot=(0, math.radians(55), 0), bone="staff")
+P("cyl", "hook1", (0.42, -0.13, 1.565), (0.018, 0.018, 0.10), "wood",
+  rot=(0, math.radians(105), 0), bone="staff")
+P("cyl", "hook2", (0.465, -0.13, 1.52), (0.015, 0.015, 0.09), "wood",
+  rot=(0, math.radians(160), 0), bone="staff")
+P("cyl", "link", (0.465, -0.13, 1.45), (0.009, 0.009, 0.06), "metal", bone="lantern")
+P("cone", "lantop", (0.465, -0.13, 1.395), (0.085, 0.085, 0.055), "metal", bone="lantern")
+P("sphere", "lanfinial", (0.465, -0.13, 1.43), (0.02, 0.02, 0.02), "metal", bone="lantern")
+for j, (dx, dy) in enumerate([(-0.075, -0.075), (0.075, -0.075),
+                              (-0.075, 0.075), (0.075, 0.075)]):
+    P("cyl", f"lanpost{j}", (0.465 + dx, -0.13 + dy, 1.29),
+      (0.012, 0.012, 0.17), "metal", bone="lantern")
+P("sphere", "lanflame", (0.465, -0.13, 1.29), (0.075, 0.075, 0.085), "glow", bone="lantern")
+P("sphere", "lancore", (0.465, -0.13, 1.29), (0.04, 0.04, 0.05), "ember", bone="lantern")
+P("sphere", "lanbase", (0.465, -0.13, 1.185), (0.08, 0.08, 0.03), "metal", bone="lantern")
 
-# --- simple skeleton -------------------------------------------------------
+# --- skeleton: root/spine/head/cloak, thighs + shins, arms, staff, lantern --
 bpy.ops.object.armature_add(location=(0, 0, 0))
 arm = bpy.context.object
 arm.name = "hero_rig"
@@ -176,12 +225,13 @@ bone("root", (0, 0, 0), (0, 0, 1))
 bone("spine", (0, 0, 0.30), (0, 0, 0.55), "root")
 bone("head", (0, 0, 0.62), (0, 0, 0.95), "spine")
 bone("cloak", (0, 0, 0.60), (-0.15, 0, 0.25), "spine")
-bone("leg_f", (0, -0.07, 0.32), (0, -0.07, 0.05), "root")
-bone("leg_b", (0, 0.07, 0.32), (0, 0.07, 0.05), "root")
+for s, y in (("f", -0.07), ("b", 0.07)):
+    bone(f"leg_{s}", (0, y, 0.33), (0, y, 0.19), "root")
+    bone(f"shin_{s}", (0, y, 0.19), (0, y, 0.03), f"leg_{s}")
 bone("arm_f", (0.03, -0.13, 0.53), (0.27, -0.13, 0.49), "spine")
 bone("arm_b", (-0.03, 0.13, 0.53), (-0.03, 0.13, 0.32), "spine")
 bone("staff", (0.30, -0.13, 0.05), (0.30, -0.13, 1.50), "arm_f")
-bone("lantern", (0.41, -0.13, 1.44), (0.41, -0.13, 1.24), "staff")
+bone("lantern", (0.465, -0.13, 1.47), (0.465, -0.13, 1.19), "staff")
 bpy.ops.object.mode_set(mode="OBJECT")
 
 # Bone-parent every part, keeping its built world transform.
@@ -195,7 +245,7 @@ for o, bn in PARTS:
 from mathutils import Matrix  # noqa: E402
 
 
-def pose(angles, bob=0.0):
+def pose(angles, bob=0.0, blink=False):
     """Rotate each named bone about the WORLD Y axis (side-view swing)."""
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
@@ -206,6 +256,12 @@ def pose(angles, bob=0.0):
         B = arm.data.bones[name].matrix_local.to_3x3()
         R = Matrix.Rotation(math.radians(deg), 3, "Y")
         arm.pose.bones[name].rotation_quaternion = (B.inverted() @ R @ B).to_quaternion()
+    # blink: flatten the eyes to a closed lid line for this frame only
+    for o in EYES:
+        o.hide_render = blink and o.name.startswith("eyedot")
+        if o.name.startswith("eye_"):
+            o.scale.z = 0.006 if blink else 0.025
+    bpy.context.view_layer.update()
 
 
 def idle_pose(i, n=6):
@@ -216,35 +272,38 @@ def idle_pose(i, n=6):
         "arm_b": 5 * math.sin(t + 0.5),
         "arm_f": 2 * math.sin(t + 0.2),
         "staff": 2 * math.sin(t + 0.3),
-        "lantern": 8 * math.sin(t + 1.2),
-    }, 0.014 * math.sin(t))  # bob ~1px at 64px tall, so idle visibly breathes
+        "lantern": 10 * math.sin(t + 1.2),
+    }, 0.016 * math.sin(t), i == 4)  # breathing bob ~1.5px; one blink on frame 4
 
 
 def run_pose(i, n=8):
+    """Long strides, back foot kicked up (shin bends), forward lean."""
     t = 2 * math.pi * i / n
+    sf, sb = math.sin(t), math.sin(t + math.pi)
     return ({
-        "leg_f": 32 * math.sin(t),
-        "leg_b": 32 * math.sin(t + math.pi),
-        "arm_b": 25 * math.sin(t),
-        "arm_f": 4 * math.sin(t + 0.2),
-        "spine": 6 + 2 * math.sin(2 * t),
-        "head": -4 + 2 * math.sin(2 * t + 0.5),
-        "cloak": 10 + 6 * math.sin(t + 0.9),
-        "staff": 3 + 4 * math.sin(t + 0.4),
-        "lantern": 10 * math.sin(t + 1.3),
-    }, 0.02 * abs(math.sin(t)))
+        "leg_f": 40 * sf,
+        "leg_b": 40 * sb,
+        "shin_f": -55 * max(0.0, -sf),   # shin folds back on the rear swing
+        "shin_b": -55 * max(0.0, -sb),   # one foot kicks up behind each step
+        "arm_b": 35 * sf,                # free arm swings opposite the legs
+        "arm_f": 6 * math.sin(t + 0.2),
+        "spine": 14 + 2 * math.sin(2 * t),   # body leans forward
+        "head": -10 + 2 * math.sin(2 * t + 0.5),  # head stays level
+        "cloak": 30 + 8 * math.sin(t + 0.9),  # cloak flies back
+        "staff": 6 + 5 * math.sin(t + 0.4),
+        "lantern": 14 * math.sin(t + 1.3),
+    }, 0.025 * abs(math.sin(2 * t)), False)
 
 
 def run_pose_grounded(i, n=8):
-    """Run cycle with the low foot kept above the planted idle ground line:
-    near the airborne apex the leg swing shortens 20%, so the shared 64px
-    trim box anchors idle and run on the same pixel row."""
-    angles, bob = run_pose(i, n)
+    """Near the contact apex the stride shortens 20% so the low boot stays
+    above the planted idle ground line in the shared 96px trim box."""
+    angles, bob, blink = run_pose(i, n)
     t = 2 * math.pi * i / n
     if abs(math.sin(t)) > 0.9:
         angles["leg_f"] *= 0.8
         angles["leg_b"] *= 0.8
-    return angles, bob
+    return angles, bob, blink
 
 
 # --- camera, outlines, Cycles CPU, transparent film -------------------------
@@ -278,7 +337,7 @@ ls = fs.linesets[0] if fs.linesets else fs.linesets.new("outline")
 if ls.linestyle is None:  # Blender 5.x starts with no line style attached
     ls.linestyle = bpy.data.linestyles.new("outline")
 ls.linestyle.color = rgb(C["outline"])
-ls.linestyle.thickness = 7.0  # ~1px after the ~7x downscale to 64px tall
+ls.linestyle.thickness = 5.0  # ~1px after the ~5x downscale to 96px tall
 ls.select_silhouette = True
 ls.select_border = True
 ls.select_crease = False
@@ -286,9 +345,8 @@ ls.select_crease = False
 ANIMS = {"idle": (6, idle_pose), "run": (8, run_pose_grounded)}
 for anim, (n, fn) in ANIMS.items():
     for i in range(n):
-        angles, bob = fn(i, n)
-        pose(angles, bob)
-        bpy.context.view_layer.update()
+        angles, bob, blink = fn(i, n)
+        pose(angles, bob, blink)
         scene.render.filepath = os.path.join(RAW, f"{anim}_{i:02d}.png")
         bpy.ops.render.render(write_still=True)
         print(f"rendered {anim} frame {i + 1}/{n}", flush=True)

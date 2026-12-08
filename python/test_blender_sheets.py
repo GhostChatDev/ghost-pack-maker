@@ -32,7 +32,7 @@ def px(f):
 def diff(a, b):
     return sum(1 for p, q in zip(px(a), px(b)) if p != q)
 check(len(pal) == 24, "palette has exactly 24 colours")
-check(meta["height_px"] == 64, "hero is 64 px tall")
+check(meta["height_px"] == 96, "hero is 96 px tall")
 
 SHEETS = {}
 for name, want in (("idle", 6), ("run", 8)):
@@ -40,9 +40,9 @@ for name, want in (("idle", 6), ("run", 8)):
     im = Image.open(os.path.join(OUT, a["file"])).convert("RGBA")
     SHEETS[name] = (a, im)
     check(a["frames"] == want, f"{name} has {want} frames in metadata")
-    check(im.height == 64 and im.width == a["frame_w"] * want,
-          f"{name} strip is {want} cells of {a['frame_w']}x64")
-    frames = [im.crop((i * a["frame_w"], 0, (i + 1) * a["frame_w"], 64))
+    check(im.height == 96 and im.width == a["frame_w"] * want,
+          f"{name} strip is {want} cells of {a['frame_w']}x96")
+    frames = [im.crop((i * a["frame_w"], 0, (i + 1) * a["frame_w"], 96))
               for i in range(want)]
     counts = [sum(1 for p in px(f) if p[3] == 255) for f in frames]
     check(min(counts) > 100, f"{name}: every frame has a visible character")
@@ -55,7 +55,7 @@ for name, want in (("idle", 6), ("run", 8)):
     alphas = {p[3] for f in frames for p in px(f)}
     check(alphas <= {0, 255}, f"{name}: crisp pixel alpha (0 or 255)")
     corners = all(f.getpixel(xy)[3] == 0 for f in frames
-                  for xy in ((0, 0), (a["frame_w"] - 1, 0), (0, 63)))
+                  for xy in ((0, 0), (a["frame_w"] - 1, 0), (0, 95)))
     check(corners, f"{name}: transparent background")
     # frames must really differ (the skeleton moves): ALL unique, every
     # consecutive pair (and the loop wrap) visibly changed, not sub-pixel.
@@ -81,7 +81,7 @@ def bottom(f):
     return -1
 
 
-bots = {name: [bottom(im.crop((i * a["frame_w"], 0, (i + 1) * a["frame_w"], 64)))
+bots = {name: [bottom(im.crop((i * a["frame_w"], 0, (i + 1) * a["frame_w"], 96)))
                for i in range(a["frames"])]
         for name, (a, im) in SHEETS.items()}
 spread = max(v for vs in bots.values() for v in vs) - \
