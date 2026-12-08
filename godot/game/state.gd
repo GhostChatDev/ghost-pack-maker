@@ -22,10 +22,35 @@ var player_hp := PLAYER_HP
 var boss_hp := BOSS_HP
 var hurt_cd := 0.0
 var wisps: Array = [] # each {"x": float, "aggro": bool}
+## STEP 6: every difficulty number lives in difficulty.json; the constants
+## above are only the fallback defaults when the file is missing.
+var light_on := LIGHT_ON
+var light_off := LIGHT_OFF
+var wisp_sight := WISP_SIGHT
+var wisp_speed := 60.0
+var hurt_cooldown := 1.0
 
 
 func _init() -> void:
+	_load_difficulty()
 	reset_zone_wisps()
+
+
+func _load_difficulty() -> void:
+	var f := FileAccess.open("res://game/difficulty.json", FileAccess.READ)
+	if f == null:
+		return
+	var data: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if not (data is Dictionary):
+		return
+	light_on = float(data.get("light_on", LIGHT_ON))
+	light_off = float(data.get("light_off", LIGHT_OFF))
+	wisp_sight = float(data.get("wisp_sight", WISP_SIGHT))
+	wisp_speed = float(data.get("wisp_speed", 60.0))
+	hurt_cooldown = float(data.get("hurt_cooldown", 1.0))
+	player_hp = int(data.get("player_hp", PLAYER_HP))
+	boss_hp = int(data.get("boss_hp", BOSS_HP))
 
 
 func reset_zone_wisps() -> void:
@@ -39,7 +64,7 @@ func reset_zone_wisps() -> void:
 
 
 func light_radius() -> float:
-	return LIGHT_ON if lantern_on else LIGHT_OFF
+	return light_on if lantern_on else light_off
 
 
 func dismiss_story() -> void:
@@ -79,12 +104,12 @@ func step(dt: float) -> void:
 	for w in wisps:
 		var d: float = absf(w.x - player_x)
 		# The light radius decides who notices you: lit lantern = seen from far.
-		w.aggro = zone != 0 and d <= light_radius() + WISP_SIGHT
+		w.aggro = zone != 0 and d <= light_radius() + wisp_sight
 		if w.aggro:
-			w.x += signf(player_x - w.x) * 60.0 * dt
+			w.x += signf(player_x - w.x) * wisp_speed * dt
 			if absf(w.x - player_x) < 14.0 and hurt_cd <= 0.0:
 				player_hp -= 1
-				hurt_cd = 1.0
+				hurt_cd = hurt_cooldown
 				if player_hp <= 0:
 					phase = "dead"
 
