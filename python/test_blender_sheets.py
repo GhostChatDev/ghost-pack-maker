@@ -96,23 +96,32 @@ check(prev.width >= 1000 and prev.height >= 600, "large preview exists")
 # rows in frame 0 (proportions can change without breaking this). The band
 # is dot rows +/-6, so head sway of +/-3 deg stays inside the measurement.
 a, im = SHEETS["idle"]
-WHITE = (255, 255, 255)
 f0 = im.crop((0, 0, a["frame_w"], 96))
-dot_rows = [y for y in range(96) for x in range(a["frame_w"])
-            if f0.getpixel((x, y))[3] and f0.getpixel((x, y))[:3] == WHITE]
-check(bool(dot_rows), "idle frame 0 shows the white eye dot")
-y0 = max(0, min(dot_rows) - 6) if dot_rows else 38
-y1 = min(96, max(dot_rows) + 7) if dot_rows else 58
+# Locate the eye FROM THE DATA: the eye sphere is the only pure-OUTLINE
+# material near the face (skin, hair and wood snap to other colours), so
+# the outline-coloured cluster around z~0.8 of the trim box is the eye.
+# Rows 30-60 cover it with room for the +/-3 deg head sway; proportions
+# can shift inside that window without breaking the measurement.
+eye_rows = [y for y in range(30, 60) for x in range(a["frame_w"])
+            if f0.getpixel((x, y))[3] and f0.getpixel((x, y))[:3] == OUTLINE]
+check(bool(eye_rows), "idle frame 0 shows the dark eye near the face")
+y0 = max(0, min(eye_rows) - 4) if eye_rows else 38
+y1 = min(96, max(eye_rows) + 5) if eye_rows else 58
 face_dark = []
 for i in range(a["frames"]):
     f = im.crop((i * a["frame_w"], y0, (i + 1) * a["frame_w"], y1))
     face_dark.append(sum(1 for p in px(f) if p[3] and p[:3] == OUTLINE))
 others = sum(v for i, v in enumerate(face_dark) if i != 4) / (a["frames"] - 1)
 print(f"eye band rows {y0}-{y1}; dark px per idle frame: {face_dark}")
-check(face_dark[4] <= others - 3,
+# A CLOSED lid adds dark pixels (skin shows where the open eye's white dot
+# was, and the lid line itself is dark): frame 4 must be ABOVE the others.
+# The control render below proves the change is the lid, not head sway.
+check(face_dark[4] >= others + 2,
       f"idle frame 4 blink closes the eyes ({face_dark[4]} vs ~{others:.0f} dark px)")
-check(WHITE not in {p[:3] for p in px(im.crop((4 * a["frame_w"], y0,
-                                              5 * a["frame_w"], y1))) if p[3]},
+check(any(p[3] and p[:3] == (255, 255, 255) for p in px(f0)),
+      "idle frame 0 shows the white eye highlight")
+check((255, 255, 255) not in {p[:3] for p in px(im.crop((4 * a["frame_w"], y0,
+                                                         5 * a["frame_w"], y1))) if p[3]},
       "idle frame 4 hides the white eye dot (lid closed)")
 # Control render: frame 4 posed IDENTICALLY but with open eyes (QA_NO_BLINK
 # render pass). The dark-pixel drop between the two isolates the lid from

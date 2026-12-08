@@ -169,9 +169,12 @@ P("sphere", "tuft", (0.16, -0.05, 0.865), (0.03, 0.028, 0.03), "hair", bone="hea
 EYES = []
 for s, y in (("f", -0.048), ("b", 0.048)):
     EYES.append(P("sphere", f"eye_{s}", (0.19, y, 0.81),
-                  (0.030, 0.030, 0.028), "eye", bone="head"))
-    EYES.append(P("sphere", f"eyedot_{s}", (0.218, y - 0.008, 0.824),
-                  (0.018, 0.018, 0.018), "white", bone="head"))
+                  (0.032, 0.030, 0.030), "eye", bone="head"))
+    # highlight sits INSIDE the eye silhouette (x,z) but fully in FRONT of
+    # it along the camera axis (-Y), so the whole white disc is visible.
+    dot = P("sphere", f"eyedot_{s}", (0.20, y - 0.035, 0.818),
+            (0.021, 0.021, 0.021), "white", bone="head")
+    EYES.append(dot)
 P("sphere", "smile", (0.196, -0.01, 0.752), (0.009, 0.024, 0.010), "eye",
   rot=(0, math.radians(-15), 0), bone="head")
 # --- arms + gloves -----------------------------------------------------------
@@ -266,7 +269,7 @@ def pose(angles, bob=0.0, blink=False, lift=0.0):
     for o in EYES:
         o.hide_render = blink and o.name.startswith("eyedot")
         if o.name.startswith("eye_"):
-            o.scale.z = 0.006 if blink else 0.028
+            o.scale.z = 0.014 if blink else 0.030
     if os.environ.get("QA_NO_BLINK"):
         # QA only: render frame 4 with the SAME pose but open eyes, so the
         # blink check can prove the dark-pixel drop comes from the lid,
@@ -274,7 +277,7 @@ def pose(angles, bob=0.0, blink=False, lift=0.0):
         for o in EYES:
             o.hide_render = False
             if o.name.startswith("eye_"):
-                o.scale.z = 0.028
+                o.scale.z = 0.030
     bpy.context.view_layer.update()
 
 
@@ -385,6 +388,16 @@ ls.linestyle.thickness = 5.0  # ~1px after the ~5x downscale to 96px tall
 ls.select_silhouette = True
 ls.select_border = True
 ls.select_crease = False
+# The eye highlight is ~10 raw px across; the 5px outline would eat it whole
+# (measured: 0 pure-white px survive). Exclude it from the outline lineset.
+eye_col = bpy.data.collections.new("eye_highlights")
+scene.collection.children.link(eye_col)
+for o in EYES:
+    if o.name.startswith("eyedot"):
+        eye_col.objects.link(o)
+ls.select_by_collection = True
+ls.collection = eye_col
+ls.collection_negation = "EXCLUSIVE"
 
 ANIMS = {"idle": (6, idle_pose), "run": (8, run_pose_grounded)}
 for anim, (n, fn) in ANIMS.items():
