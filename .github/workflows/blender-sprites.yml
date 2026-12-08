@@ -2,11 +2,6 @@ name: Blender sprites
 on:
   push:
   workflow_dispatch:
-    inputs:
-      enemies:
-        description: "Also render the 3 enemies (only after the owner's OK)"
-        type: boolean
-        default: false
 concurrency:
   group: blender-${{ github.ref }}
   cancel-in-progress: true
@@ -25,6 +20,8 @@ jobs:
           python-version: "3.11"
       - name: Install Blender (bpy module) and Pillow
         run: python -m pip install bpy==4.2.0 pillow
+      # The brief: hero ONLY, then stop and wait for the owner's OK.
+      # Enemy work starts in a later change, after that OK.
       - name: Render hero with Cycles on CPU (idle 6, run 8)
         run: python blender/hero.py out-blender
       - name: Control render, frame 4 with open eyes (blink proof)
@@ -35,8 +32,7 @@ jobs:
         run: python python/test_blender_sheets.py out-blender
       - name: Check 64px hero sheets (the brief's game size)
         run: python python/test_hero64.py out-blender
-      - name: Upload hero-only artifact (before any enemy step can fail)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mossbound-hero
           if-no-files-found: error
@@ -47,37 +43,3 @@ jobs:
             out-blender/hero_run_64.png
             out-blender/preview_hero.png
             out-blender/sheets.json
-      # The brief: hero first, then STOP and wait for the owner's OK before
-      # any enemy work. Enemy steps run only on a manual run with the switch
-      # on (Actions -> Blender sprites -> Run workflow -> enemies = true).
-      - name: Render enemies with Cycles on CPU (golem 6+6, crawler 6+8, moth 6)
-        if: github.event_name == 'workflow_dispatch' && inputs.enemies == true
-        run: python blender/enemies.py out-blender
-      - name: Enemy pixel sheets, 24-colour palette, lineup preview
-        if: github.event_name == 'workflow_dispatch' && inputs.enemies == true
-        run: python python/enemy_sheets.py out-blender
-      - name: Check enemy sheets (sizes, frames, palette, motion, identity)
-        if: github.event_name == 'workflow_dispatch' && inputs.enemies == true
-        run: python python/test_enemy_sheets.py out-blender
-      - name: One large preview for the whole set
-        if: github.event_name == 'workflow_dispatch' && inputs.enemies == true
-        run: python python/combine_preview.py out-blender
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: github.event_name == 'workflow_dispatch' && inputs.enemies == true
-        with:
-          name: mossbound-blender
-          if-no-files-found: error
-          path: |
-            out-blender/hero_idle.png
-            out-blender/hero_run.png
-            out-blender/hero_idle_64.png
-            out-blender/hero_run_64.png
-            out-blender/golem_idle.png
-            out-blender/golem_walk.png
-            out-blender/crawler_idle.png
-            out-blender/crawler_scuttle.png
-            out-blender/moth_fly.png
-            out-blender/preview_hero.png
-            out-blender/preview.png
-            out-blender/sheets.json
-            out-blender/enemy_sheets.json
