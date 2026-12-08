@@ -289,8 +289,8 @@ def run_pose(i, n=8):
     angles = {
         "leg_f": 40 * sf,
         "leg_b": 40 * sb,
-        "shin_f": -55 * max(0.0, -sf),   # shin folds back on the rear swing
-        "shin_b": -55 * max(0.0, -sb),   # one foot kicks up behind each step
+        "shin_f": 55 * max(0.0, sf),   # +angle swings the foot to -X (back):
+        "shin_b": 55 * max(0.0, sb),   # shin folds on the REAR swing, kicks up behind
         "arm_b": 35 * sf,                # free arm swings opposite the legs
         "arm_f": -2 + 2 * math.sin(t + 0.2),
         "spine": 14 + 2 * math.sin(2 * t),   # body leans forward
@@ -323,7 +323,7 @@ def run_pose_grounded(i, n=8):
     if abs(math.sin(t)) > 0.9:
         angles["leg_f"] *= 0.8
         angles["leg_b"] *= 0.8
-    straight = max(angles["leg_f"], angles["leg_b"])  # folded leg is negative
+    straight = min(angles["leg_f"], angles["leg_b"])  # folded leg is positive
     b = math.radians(straight)
     # Newton steps: find the contact angle where boot_bottom(a) = 0, then
     # shorten the straight leg to it and lift the rig by any remainder.
