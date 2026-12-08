@@ -20,6 +20,9 @@ OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else (
 RAW = os.path.join(OUT, "raw")
 os.makedirs(RAW, exist_ok=True)
 
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
 # Fixed pack palette (shared with the enemies later). Lit / shadow pairs.
 C = {
     "outline": "#221A17", "cloak": "#B85828", "cloak_dark": "#8E3F1C",
@@ -86,9 +89,6 @@ M = {
     "ember": glow_mat("ember", C["glow"]),
     "eye": glow_mat("eye", C["outline"]),
 }
-
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
 
 
 def part(kind, name, loc, scale, mat, rot=(0, 0, 0), **kw):
@@ -237,6 +237,10 @@ cam.rotation_euler = (math.pi / 2, 0, 0)  # look along +Y: side view, +Z up
 scene.collection.objects.link(cam)
 scene.camera = cam
 
+scene.view_settings.view_transform = "Standard"
+scene.view_settings.look = "None"
+scene.view_settings.exposure = 0
+scene.view_settings.gamma = 1
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
 scene.cycles.samples = 24
@@ -251,6 +255,8 @@ vl = bpy.context.view_layer
 vl.use_freestyle = True
 fs = vl.freestyle_settings
 ls = fs.linesets[0] if fs.linesets else fs.linesets.new("outline")
+if ls.linestyle is None:  # Blender 5.x starts with no line style attached
+    ls.linestyle = bpy.data.linestyles.new("outline")
 ls.linestyle.color = rgb(C["outline"])
 ls.linestyle.thickness = 5.0
 ls.select_silhouette = True
