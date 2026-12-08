@@ -7,6 +7,7 @@ const HeroArt = preload("res://tools/hero_art.gd")
 const EnemyArt = preload("res://tools/enemy_art.gd")
 const HeroMotion = preload("res://tools/hero_motion.gd")
 const VfxArt = preload("res://tools/vfx_art.gd")
+const DepthArt = preload("res://tools/depth_art.gd")
 const Draw = preload("res://tools/draw.gd")
 
 const PAD := 2
@@ -22,7 +23,8 @@ const FPS := {"crab_walk": 8, "coin_spin": 10, "wanderer_idle": 6, "wanderer_run
 	"wanderer_wall_jump": 10, "wanderer_ledge_climb": 10, "wanderer_knockback": 10,
 	"wanderer_death": 8, "wanderer_heal": 8, "wanderer_run_start": 12,
 	"wanderer_run_stop": 12, "wanderer_scarf": 8,
-	"fx_slash": 18, "fx_spark": 18, "fx_dust": 12}
+	"fx_slash": 18, "fx_spark": 18, "fx_dust": 12,
+	"amb_birds": 6, "amb_leaves": 6, "amb_shimmer": 8, "amb_motes": 4}
 const ONE_SHOT_ANIMATIONS := ["wanderer_jump", "wanderer_hurt", "wanderer_attack",
 	"enemy_sentry_attack", "enemy_sentry_hurt", "enemy_wisp_attack", "enemy_wisp_hurt",
 	"enemy_bruiser_attack", "enemy_bruiser_hurt",
@@ -59,6 +61,7 @@ func _init() -> void:
 		art.merge(HeroMotion.build())
 		art.merge(EnemyArt.build())
 		art.merge(VfxArt.build())
+		art.merge(DepthArt.build())
 	var names: Array = art.keys()
 	names.sort()
 	var qa: Dictionary = _run_qa(art, names)
@@ -122,9 +125,14 @@ func _run_qa(art: Dictionary, names: Array) -> Dictionary:
 				else:
 					halo += 1
 		var is_tile: bool = n.begins_with("tile_")
+		# wide background layers and the water shimmer are flat scenes, not cut-out sprites
+		var is_flat: bool = n.begins_with("bg_") or n.begins_with("amb_shimmer")
 		if is_tile:
 			if transparent > 0 or halo > 0:
 				_flag("error", f, "tile must be fully opaque")
+		elif is_flat:
+			if opaque == 0:
+				_flag("error", f, "empty image")
 		else:
 			if opaque == 0:
 				_flag("error", f, "empty image")
