@@ -88,7 +88,11 @@ def sheet(b: Path, out: Path, title: str, names: list, cols: int, cell: int, zoo
         p = singles / (n + ".png")
         if not p.exists():
             continue
-        s = sprite(singles, n, zoom)
+        raw = Image.open(p).convert("RGBA")
+        # fit inside the cell so tall pieces (banner, vines, islands) never
+        # spill into the header or the neighbouring rows
+        fit = max(1, min(zoom, (cell - 12) // max(raw.width, raw.height)))
+        s = raw.resize((raw.width * fit, raw.height * fit), Image.NEAREST)
         x = (i % cols) * cell + (cell - s.width) // 2
         y = head + (i // cols) * cell + (cell - s.height) - 6
         im.paste(s, (x, y), s)
