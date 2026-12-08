@@ -49,6 +49,8 @@ jobs:
         run: python3 python/test_preview.py out/ruins
       - name: Story slice rule tests
         run: godot --headless --path godot --script res://game/test_state.gd
+      - name: Window fills with the scene (display settings)
+        run: godot --headless --path godot --script res://game/test_display.gd
       - name: Swing hint only at the boss
         run: godot --headless --path godot --script res://game/test_swing_hint.gd
       - name: Story scene loads headless
