@@ -34,7 +34,7 @@ C = {
 
 
 def rgb(h):
-    """sRGB hex -> Blender linear colour (nodes work in linear light)."""
+    """sRGB hex -> linear colour: Blender nodes work in linear light."""
     h = h.lstrip("#")
     out = []
     for i in (0, 2, 4):
@@ -129,12 +129,12 @@ P("cyl", "leg_f", (0, -0.07, 0.18), (0.035, 0.035, 0.18), "pants", bone="leg_f")
 P("cyl", "leg_b", (0, 0.07, 0.18), (0.035, 0.035, 0.18), "pants", bone="leg_b")
 P("sphere", "tunic", (0, 0, 0.42), (0.15, 0.13, 0.20), "cloak", bone="spine")
 P("cyl", "belt", (0, 0, 0.34), (0.148, 0.128, 0.035), "wood", bone="spine")
-P("cone", "cloak", (-0.06, 0, 0.44), (0.23, 0.20, 0.52), "cloak", bone="cloak")
-P("sphere", "hood", (-0.01, 0, 0.80), (0.17, 0.15, 0.17), "hood", bone="head")
-P("sphere", "face", (0.07, 0, 0.78), (0.10, 0.10, 0.11), "skin", bone="head")
-P("sphere", "fringe", (0.06, 0, 0.87), (0.10, 0.10, 0.045), "hair", bone="head")
-P("sphere", "eye_f", (0.163, -0.04, 0.79), (0.013, 0.013, 0.016), "eye", bone="head")
-P("sphere", "eye_b", (0.163, 0.04, 0.79), (0.013, 0.013, 0.016), "eye", bone="head")
+P("cone", "cloak", (-0.06, 0, 0.50), (0.23, 0.20, 0.44), "cloak", bone="cloak")
+P("sphere", "hood", (-0.04, 0, 0.82), (0.16, 0.15, 0.16), "hood", bone="head")
+P("sphere", "face", (0.10, 0, 0.79), (0.11, 0.105, 0.115), "skin", bone="head")
+P("sphere", "fringe", (0.09, 0, 0.885), (0.105, 0.10, 0.04), "hair", bone="head")
+P("sphere", "eye_f", (0.208, -0.045, 0.80), (0.021, 0.021, 0.026), "eye", bone="head")
+P("sphere", "eye_b", (0.208, 0.045, 0.80), (0.021, 0.021, 0.026), "eye", bone="head")
 P("sphere", "sleeve_f", (0.14, -0.13, 0.51), (0.12, 0.042, 0.045), "cloak", bone="arm_f")
 P("sphere", "hand_f", (0.27, -0.13, 0.49), (0.045, 0.045, 0.045), "skin", bone="arm_f")
 P("sphere", "sleeve_b", (-0.03, 0.13, 0.44), (0.05, 0.042, 0.12), "cloak", bone="arm_b")
@@ -147,8 +147,11 @@ P("cyl", "hook", (0.36, -0.13, 1.47), (0.017, 0.017, 0.16), "wood",
   rot=(0, math.radians(60), 0), bone="staff")
 P("cyl", "link", (0.41, -0.13, 1.41), (0.008, 0.008, 0.06), "metal", bone="lantern")
 P("cone", "lantop", (0.41, -0.13, 1.375), (0.05, 0.05, 0.04), "metal", bone="lantern")
-P("cyl", "lanframe", (0.41, -0.13, 1.30), (0.052, 0.052, 0.11), "metal", bone="lantern")
-P("sphere", "lanflame", (0.41, -0.13, 1.30), (0.042, 0.042, 0.05), "glow", bone="lantern")
+for j, (dx, dy) in enumerate([(-0.045, -0.045), (0.045, -0.045),
+                              (-0.045, 0.045), (0.045, 0.045)]):
+    P("cyl", f"lanpost{j}", (0.41 + dx, -0.13 + dy, 1.30),
+      (0.009, 0.009, 0.11), "metal", bone="lantern")
+P("sphere", "lanflame", (0.41, -0.13, 1.30), (0.045, 0.045, 0.052), "glow", bone="lantern")
 P("sphere", "lanbase", (0.41, -0.13, 1.24), (0.045, 0.045, 0.02), "metal", bone="lantern")
 
 # --- simple skeleton -------------------------------------------------------
