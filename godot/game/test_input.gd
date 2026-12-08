@@ -5,7 +5,8 @@ extends SceneTree
 
 const ACTIONS := ["move_left", "move_right", "move_up", "move_down", "dodge",
 	"interact", "lantern_on", "lantern_out", "lantern_toggle", "swing",
-	"pause", "save_game", "load_game", "restart"]
+	"pause", "save_game", "load_game", "restart", "jump", "screenshot",
+	"style_toggle"]
 
 var failed := 0
 var passed := 0

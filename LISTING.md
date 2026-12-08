@@ -24,6 +24,7 @@ Mossbound Ruins is an original 2D platformer asset pack, drawn entirely by code 
 - 48 animation clips, 161 frames, speeds and loop flags in animations.json
 - Terrain: ground/platform left-middle-right-single, stone tiles, slopes, corners, pillars, arch, floating islands — 19 world pieces, recoloured into 2 more biomes (twilight and sunlit, 19 pieces each)
 - 8 wide parallax background scenes (640×360) + foreground strips (640×80), with scroll factors in layers.json (0.1 / 0.3 / 0.6 / 1.15)
+- **A second art style: The Painted Ruins.** 4 soft hand-painted-style parallax scenes (same sizes and scroll factors) plus 5 painted tree, bush, root and glow pieces in layers/painted/ with painted.json. Mix styles or pick one — same pack, same price. The playable demo switches styles with the T key.
 - 19 decorations: ferns, flowers, mushrooms, vines, rubble, lanterns, crystals
 - Combat VFX (slash, spark, dust) and ambient life (birds, leaves, water shimmer, motes)
 - 3 colour palettes in palettes.json

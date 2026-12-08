@@ -45,6 +45,8 @@ jobs:
           godot --headless --path godot --script res://tools/build_pack.gd -- "$PWD/out/ruins" ruins
           godot --headless --path godot --script res://tools/verify_pack.gd -- "$PWD/out/ruins/mossbound-ruins.zip"
           python3 python/test_ruins.py out/ruins/mossbound-ruins.zip
+      - name: Painted style ships beside the pixel one (Phase 5)
+        run: python3 python/test_painted.py out/ruins/mossbound-ruins.zip
       - name: Preview keeps true sprite scale
         run: python3 python/test_preview.py out/ruins
       - name: layers.json reports real layer sizes (doubled resolution)
