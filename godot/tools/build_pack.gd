@@ -8,6 +8,7 @@ const EnemyArt = preload("res://tools/enemy_art.gd")
 const HeroMotion = preload("res://tools/hero_motion.gd")
 const VfxArt = preload("res://tools/vfx_art.gd")
 const DepthArt = preload("res://tools/depth_art.gd")
+const WorldArt = preload("res://tools/world_art.gd")
 const Draw = preload("res://tools/draw.gd")
 
 const PAD := 2
@@ -62,6 +63,9 @@ func _init() -> void:
 		art.merge(EnemyArt.build())
 		art.merge(VfxArt.build())
 		art.merge(DepthArt.build())
+		var world: Dictionary = WorldArt.build()
+		art.merge(world)
+		art.merge(WorldArt.biomes(world))
 	var names: Array = art.keys()
 	names.sort()
 	var qa: Dictionary = _run_qa(art, names)
@@ -76,6 +80,8 @@ func _init() -> void:
 
 	# Wide background scenes ship as standalone layer PNGs (like real parallax
 	# packs), not crammed into the sprite atlas or the sprite preview grid.
+	if is_ruins:
+		_write_json(out_dir + "/pack/palettes.json", WorldArt.palettes())
 	var sprite_names: Array = []
 	var layer_names: Array = []
 	for n in names:
@@ -242,7 +248,8 @@ func _pack(art: Dictionary, names: Array) -> Dictionary:
 	for n in names:
 		var im: Image = art[n]
 		var used: Rect2i = im.get_used_rect()
-		if n.begins_with("tile_"):
+		# terrain pieces keep their full canvas so grid alignment survives trim
+		if n.begins_with("tile_") or n.begins_with("world_") or n.begins_with("twilight_") or n.begins_with("sunlit_"):
 			used = Rect2i(0, 0, im.get_width(), im.get_height())
 		items.append({"name": n, "rect": used, "src": im.get_size(), "img": im.get_region(used)})
 	items.sort_custom(func(a, b): return a.rect.size.y > b.rect.size.y or (a.rect.size.y == b.rect.size.y and a.name < b.name))
