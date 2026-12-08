@@ -28,6 +28,8 @@ jobs:
         run: python python/sprite_sheets.py out-blender
       - name: Check sheets (96px, frame counts, palette, transparency)
         run: python python/test_blender_sheets.py out-blender
+      - name: Check 64px hero sheets (the brief's game size)
+        run: python python/test_hero64.py out-blender
       - name: Render enemies with Cycles on CPU (golem 6+6, crawler 6+8, moth 6)
         run: python blender/enemies.py out-blender
       - name: Enemy pixel sheets, 24-colour palette, lineup preview
@@ -43,6 +45,8 @@ jobs:
           path: |
             out-blender/hero_idle.png
             out-blender/hero_run.png
+            out-blender/hero_idle_64.png
+            out-blender/hero_run_64.png
             out-blender/golem_idle.png
             out-blender/golem_walk.png
             out-blender/crawler_idle.png
