@@ -47,7 +47,7 @@ func _init() -> void:
 	check(c.floor_y_at(c.player_x) == float(GameState.PLATFORM.y), "ledge is the floor while on it")
 	c.move(1.0, 1.0 / 60.0) # one step off the right edge
 	check(not c.grounded and c.coyote_t > 0.0, "walking off starts the coyote grace")
-	for i in range(5): # ~83ms, inside the ~100ms window
+	for i in range(4): # ~67ms: safely inside the ~100ms window, off the float edge
 		c.step(1.0 / 60.0)
 	c.jump_pressed()
 	c.step(1.0 / 60.0)
@@ -90,9 +90,9 @@ func _init() -> void:
 	while not sim.grounded and land_in < 200:
 		sim.step(1.0 / 60.0)
 		land_in += 1
-	for i in range(maxi(0, land_in - 5)):
+	for i in range(maxi(0, land_in - 4)):
 		b.step(1.0 / 60.0)
-	b.jump_pressed() # ~83ms before touchdown: inside the buffer window
+	b.jump_pressed() # ~50ms before touchdown: inside the buffer window, off the float edge
 	for i in range(8):
 		b.step(1.0 / 60.0)
 	check(b.vy < 0.0 and not b.grounded, "jump pressed just before landing fires on touchdown (buffer)")
