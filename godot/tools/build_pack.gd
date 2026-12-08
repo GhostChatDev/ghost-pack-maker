@@ -244,7 +244,7 @@ func _animations(names: Array) -> Dictionary:
 		if not FPS.has(g):
 			continue
 		if not anims.has(g):
-			anims[g] = {"fps": FPS[g], "loop": true, "frames": []}
+			anims[g] = {"fps": FPS[g], "loop": g not in ["wanderer_jump", "wanderer_hurt", "wanderer_attack"], "frames": []}
 		anims[g].frames.append(n)
 	return anims
 
@@ -304,5 +304,6 @@ func _license() -> String:
 func _readme(names: Array, _packed: Dictionary) -> String:
 	var usage := "Use animations.json for frame names and speeds (crab_walk 8 fps, coin_spin 10 fps)."
 	if is_ruins:
-		usage = "Use ground_left, ground_middle and ground_right side by side; repeat the middle piece to extend a ledge. Use the platform pieces the same way for floating platforms. Stack pillar base, middle and top; place decorations on a separate layer. Set up collision shapes in Godot yourself."
-	return "%s v%s\n\n%d images, 16x16 px, one atlas (atlas.png + atlas.json).\n\nSetup in 3 steps (Godot 4):\n1. Copy this folder into your project.\n2. For sharp pixels, open Project > Project Settings > Rendering > Textures and set Canvas Textures > Default Texture Filter to Nearest. (Or select one node and set CanvasItem > Texture > Filter to Nearest.)\n3. %s\n\nFolder singles/ has every image on its own. The atlas JSON includes trimmed frame positions and original sizes.\n" % [pack_name, PACK_VERSION, names.size(), usage]
+		usage = "Place ground_left, ground_middle and ground_right side by side; repeat the middle to extend a ledge. Use the platform pieces the same way. Stack pillar pieces and add decorations on a separate layer. Set up collision shapes yourself. Use animations.json for wanderer idle, run, jump, fall, hurt and katana attack frame names and speeds. Jump, fall and hurt each have one pose; attack has four frames."
+	var sizes := "16x16 px terrain and 32x32 px character frames" if is_ruins else "16x16 px"
+	return "%s v%s\n\n%d images, %s, one atlas (atlas.png + atlas.json).\n\nSetup in 3 steps (Godot 4):\n1. Copy this folder into your project.\n2. For sharp pixels, open Project > Project Settings > Rendering > Textures and set Canvas Textures > Default Texture Filter to Nearest. (Or select one node and set CanvasItem > Texture > Filter to Nearest.)\n3. %s\n\nFolder singles/ has every image on its own. The atlas JSON includes trimmed frame positions and original sizes.\n" % [pack_name, PACK_VERSION, names.size(), sizes, usage]
