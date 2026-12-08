@@ -234,13 +234,18 @@ func _draw() -> void:
 		var key := "fx_digit_%d" % clampi(d.value, 0, 9)
 		if fx_tex.has(key):
 			draw_texture_rect(fx_tex[key], Rect2(d.x, d.y, 15, 21), false)
-	# Phase 2 foreground strip: scrolls slightly faster than the play layer
-	var fore: String = "paint_fore" if painted else "bg_%s_fore" % biome
-	var fore_src: Dictionary = paint_tex if painted else depth_tex
-	if fore_src.has(fore):
+	# Phase 2 foreground strip: scrolls slightly faster than the play layer.
+	# Pixel strip keeps its exact draw form (test_fore_scale checks it is 1:1).
+	var fore := "bg_%s_fore" % biome
+	if not painted and depth_tex.has(fore):
 		var foff: float = fposmod(s.player_x * 1.15, 640.0)
-		draw_texture_rect(fore_src[fore], Rect2(-foff, GROUND_Y + 8, 640, 80), false)
-		draw_texture_rect(fore_src[fore], Rect2(640 - foff, GROUND_Y + 8, 640, 80), false)
+		draw_texture_rect(depth_tex[fore], Rect2(-foff, GROUND_Y + 8, 640, 80), false)
+		draw_texture_rect(depth_tex[fore], Rect2(640 - foff, GROUND_Y + 8, 640, 80), false)
+	# Painted foreground: same 640x80 size, same 1.15 scroll, drawn 1:1 too.
+	if painted and paint_tex.has("paint_fore"):
+		var pfoff: float = fposmod(s.player_x * 1.15, 640.0)
+		draw_texture_rect(paint_tex["paint_fore"], Rect2(-pfoff, GROUND_Y + 8, 640, 80), false)
+		draw_texture_rect(paint_tex["paint_fore"], Rect2(640 - pfoff, GROUND_Y + 8, 640, 80), false)
 	# darkness, then the lantern light: the radius visibly changes
 	draw_rect(Rect2(0, 0, 640, GROUND_Y), Color(0, 0, 0.02, 0.72))
 	var r: float = s.light_radius()
