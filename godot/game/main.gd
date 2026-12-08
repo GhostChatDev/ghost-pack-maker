@@ -11,6 +11,7 @@ const Feel = preload("res://game/feel.gd")
 const VfxArt = preload("res://tools/vfx_art.gd")
 const DepthArt = preload("res://tools/depth_art.gd")
 const WorldArt = preload("res://tools/world_art.gd")
+const ForestArt = preload("res://tools/forest_art.gd")
 
 const SAVE_PATH := "user://lantern_debt.save"
 const GROUND_Y := 240.0
@@ -33,6 +34,8 @@ var world_tex: Dictionary = {} # Phase 3: slope + floating island, grid proof (v
 var feel_frame := 0
 var feel_acc := 0.0
 var swing_t := 0.0 # seconds left showing the slash arc
+var paint_tex: Dictionary = {} # painted style: paint_far/mid/near/fore + tree pieces
+var painted := false # T swaps pixel backgrounds for the painted set
 
 
 func _ready() -> void:
@@ -61,6 +64,9 @@ func _ready() -> void:
 	var world: Dictionary = WorldArt.build()
 	for n in ["world_slope_right", "world_island_small"]:
 		world_tex[n] = ImageTexture.create_from_image(world[n])
+	var painted_art: Dictionary = ForestArt.build()
+	for n in painted_art:
+		paint_tex[n] = ImageTexture.create_from_image(painted_art[n])
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -101,6 +107,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			status = "The light shields her. Put it out."
 		else:
 			status = ""
+	elif e.is_action_pressed("style_toggle"):
+		painted = not painted
+		status = "Painted style." if painted else "Pixel style."
 	elif e.is_action_pressed("save_game"):
 		status = "Saved." if s.save_to(SAVE_PATH) else "Save failed."
 	elif e.is_action_pressed("load_game"):
@@ -167,12 +176,16 @@ func _draw() -> void:
 	# Phase 2 depth: wide parallax scenes behind the play layer (2.5x to fill 640x360)
 	var biome := "sunken" if s.zone == 0 else "court"
 	for layer in [["far", 0.1], ["mid", 0.3], ["near", 0.6]]:
-		var key := "bg_%s_%s" % [biome, layer[0]]
-		if depth_tex.has(key):
+		var key: String = ("paint_%s" % layer[0]) if painted else ("bg_%s_%s" % [biome, layer[0]])
+		var src: Dictionary = paint_tex if painted else depth_tex
+		if src.has(key):
 			var lw := 640.0
 			var off: float = fposmod(s.player_x * float(layer[1]), lw)
-			draw_texture_rect(depth_tex[key], Rect2(-off, 0, lw, 360), false)
-			draw_texture_rect(depth_tex[key], Rect2(lw - off, 0, lw, 360), false)
+			draw_texture_rect(src[key], Rect2(-off, 0, lw, 360), false)
+			draw_texture_rect(src[key], Rect2(lw - off, 0, lw, 360), false)
+	if painted and paint_tex.has("paint_tree_big"):
+		# the big painted tree stands on the ground line, one piece from the pack
+		draw_texture_rect(paint_tex["paint_tree_big"], Rect2(60, GROUND_Y - 280, 320, 280), false)
 	if depth_tex.has("fx_light_shaft"):
 		draw_texture_rect(depth_tex["fx_light_shaft"], Rect2(s.player_x - 40, 0, 80, GROUND_Y), false, Color(1, 1, 1, 0.5))
 	for i in range(40):
@@ -222,11 +235,12 @@ func _draw() -> void:
 		if fx_tex.has(key):
 			draw_texture_rect(fx_tex[key], Rect2(d.x, d.y, 15, 21), false)
 	# Phase 2 foreground strip: scrolls slightly faster than the play layer
-	var fore := "bg_%s_fore" % biome
-	if depth_tex.has(fore):
+	var fore: String = "paint_fore" if painted else "bg_%s_fore" % biome
+	var fore_src: Dictionary = paint_tex if painted else depth_tex
+	if fore_src.has(fore):
 		var foff: float = fposmod(s.player_x * 1.15, 640.0)
-		draw_texture_rect(depth_tex[fore], Rect2(-foff, GROUND_Y + 8, 640, 80), false)
-		draw_texture_rect(depth_tex[fore], Rect2(640 - foff, GROUND_Y + 8, 640, 80), false)
+		draw_texture_rect(fore_src[fore], Rect2(-foff, GROUND_Y + 8, 640, 80), false)
+		draw_texture_rect(fore_src[fore], Rect2(640 - foff, GROUND_Y + 8, 640, 80), false)
 	# darkness, then the lantern light: the radius visibly changes
 	draw_rect(Rect2(0, 0, 640, GROUND_Y), Color(0, 0, 0.02, 0.72))
 	var r: float = s.light_radius()
@@ -235,7 +249,7 @@ func _draw() -> void:
 	# HUD
 	var f := ThemeDB.fallback_font
 	draw_string(f, Vector2(8, 20), "Zone: %s   HP: %d   Lantern: %s   Wisps hunting: %d" % [GameState.ZONES[s.zone], s.player_hp, "ON" if s.lantern_on else "OUT", s.aggro_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e0e1dd"))
-	draw_string(f, Vector2(8, 38), "Arrows move | W/Up jump | L lantern | Space swing | F5/F9 save/load", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("778da9"))
+	draw_string(f, Vector2(8, 38), "Arrows move | W/Up jump | L lantern | Space swing | T style | F5/F9 save/load", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("778da9"))
 	if status != "":
 		draw_string(f, Vector2(8, 58), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffb703"))
 	if s.phase == "story":
