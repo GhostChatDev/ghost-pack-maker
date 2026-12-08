@@ -77,11 +77,19 @@ jobs:
         run: |
           godot --headless --path godot --import
           godot --headless --path godot --quit-after 5 res://game/main.tscn
+      - name: Ruins PDF guide and store listing images
+        run: |
+          python3 python/make_ruins_guide.py out/ruins out/ruins/mossbound-ruins-guide.pdf
+          python3 python/make_listing.py out/ruins out/ruins
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mossbound-ruins
           if-no-files-found: error
           path: |
             out/ruins/mossbound-ruins.zip
+            out/ruins/mossbound-ruins-guide.pdf
+            out/ruins/listing_cover.png
+            out/ruins/listing_contents.png
+            out/ruins/listing_animations.png
             out/ruins/preview.png
             out/ruins/qa_report.json
