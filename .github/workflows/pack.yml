@@ -53,6 +53,8 @@ jobs:
         run: godot --headless --path godot --script res://game/test_input.gd
       - name: Player rules (STEP 2)
         run: godot --headless --path godot --script res://game/test_player.gd
+      - name: Lantern and wisps (STEP 3+4)
+        run: godot --headless --path godot --script res://game/test_wisps.gd
       - name: Window fills with the scene (display settings)
         run: godot --headless --path godot --script res://game/test_display.gd
       - name: Swing hint only at the boss
