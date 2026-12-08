@@ -167,14 +167,6 @@ def main():
     assert len(used) <= 24, f"{len(used)} colours after snapping"
     assert all(c in PAL for c in used)
 
-    # Same-pose blink control at 96px: convert raw/idle_04_open.png with the
-    # SAME shared box, so the QA test can compare closed vs open on one pose
-    # (head sway and breath cancel out).
-    ctl = os.path.join(RAW, "idle_04_open.png")
-    if os.path.exists(ctl):
-        cell = load_anim([Image.open(ctl).convert("RGBA")], box)[0]
-        cell.save(os.path.join(OUT, "idle_04_open_96.png"))
-
     # One large preview: each animation on its own checkerboard row, x6.
     Z = 6
     cw = max(f.width for fs in sheets.values() for f in fs)
