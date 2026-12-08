@@ -40,3 +40,16 @@ jobs:
             out/tidepool-town.zip
             out/guide.pdf
             out/preview.png
+      - name: Build and check ruins pack
+        run: |
+          godot --headless --path godot --script res://tools/build_pack.gd -- "$PWD/out/ruins" ruins
+          godot --headless --path godot --script res://tools/verify_pack.gd -- "$PWD/out/ruins/mossbound-ruins.zip"
+          python3 python/test_ruins.py out/ruins/mossbound-ruins.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mossbound-ruins
+          if-no-files-found: error
+          path: |
+            out/ruins/mossbound-ruins.zip
+            out/ruins/preview.png
+            out/ruins/qa_report.json

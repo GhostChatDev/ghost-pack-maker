@@ -33,7 +33,7 @@ python3 python/make_guide.py out/tidepool out/tidepool/guide.pdf
 2. Set **Project Settings → Rendering → Textures → Canvas Textures → Default Texture Filter** to **Nearest**, or set a node's CanvasItem texture filter to Nearest.
 3. Use the PNGs in `singles/`, or use `atlas.json` to locate atlas frames. Use `animations.json` to set up frame order, speed and looping. Add collision shapes and gameplay yourself.
 
-GitHub Actions builds and verifies both packs on each push. Download `tidepool-town` or `mossbound-ruins` from the corresponding workflow run's artifacts; the Tidepool artifact also includes the PDF guide.
+GitHub Actions builds and verifies both packs on each push. Download `tidepool-town` or `mossbound-ruins` from the Build pack workflow run's artifacts; the Tidepool artifact also includes the PDF guide.
 
 ---
 <img src="https://ghostchat.tech/icons/ghost-code-dev.png" width="20" height="20" alt="" align="top"> Built by [Ghost Code Dev](https://ghostchat.tech)
