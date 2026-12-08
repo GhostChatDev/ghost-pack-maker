@@ -164,11 +164,11 @@ P("cyl", "fold_b", (-0.18, 0.15, 0.48), (0.022, 0.01, 0.26), "fold",
   rot=(0, math.radians(12), 0), bone="cloak")
 # --- head INSIDE the hood: smooth opening (no rim bumps), face yawed 35 deg
 # toward the viewer so BOTH big eyes read from the side camera. --------------
-P("sphere", "hood", (-0.02, 0.03, 0.82), (0.19, 0.16, 0.17), "hood", bone="head")
+P("sphere", "hood", (-0.02, 0.09, 0.82), (0.19, 0.16, 0.17), "hood", bone="head")
 P("cone", "hoodtip", (-0.17, 0, 0.93), (0.075, 0.07, 0.17), "hood",
   rot=(0, math.radians(-115), 0), bone="head")
 # the hood opening: a round rim facing the camera, the face sits INSIDE it
-P("torus", "hoodrim", (0.075, -0.05, 0.80), (0.105, 0.105, 0.105), "cloak",
+P("torus", "hoodrim", (0.075, -0.07, 0.80), (0.105, 0.105, 0.105), "cloak",
   rot=(math.pi / 2, 0, 0), bone="head")
 P("sphere", "face", (0.075, -0.04, 0.80), (0.10, 0.07, 0.105), "skin", bone="head")
 P("sphere", "fringe", (0.075, -0.075, 0.892), (0.105, 0.05, 0.042), "hair",
