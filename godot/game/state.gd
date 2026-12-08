@@ -89,6 +89,18 @@ func step(dt: float) -> void:
 					phase = "dead"
 
 
+## Why a swing that returned false did nothing. Only "shielded" means the
+## lantern blocked a hit on the boss; anywhere else there is nothing to shield.
+func swing_blocked_reason() -> String:
+	if phase != "play" or zone != BOSS_ZONE:
+		return ""
+	if absf(player_x - BOSS_X) > 60.0:
+		return ""
+	if lantern_on:
+		return "shielded"
+	return ""
+
+
 ## Swing at the Wisp Mother. The lantern must be OUT or the hit does nothing.
 func attack() -> bool:
 	if phase != "play" or zone != BOSS_ZONE:

@@ -42,7 +42,12 @@ func _unhandled_input(e: InputEvent) -> void:
 			s.toggle_lantern()
 		KEY_SPACE:
 			var hit: bool = s.attack()
-			status = "The swing lands in the dark." if hit else ("The light shields her. Put it out." if s.lantern_on else "")
+			if hit:
+				status = "The swing lands in the dark."
+			elif s.swing_blocked_reason() == "shielded":
+				status = "The light shields her. Put it out."
+			else:
+				status = ""
 		KEY_F5:
 			status = "Saved." if s.save_to(SAVE_PATH) else "Save failed."
 		KEY_F9:
