@@ -1,7 +1,8 @@
 extends SceneTree
-## Run: godot --headless --path godot --script res://tools/build_pack.gd -- <output folder>
+## Run: godot --headless --path godot --script res://tools/build_pack.gd -- <output folder> [ruins]
 ## Makes the art, runs the QA checks, trims and packs one atlas, writes JSON, preview and zip.
 const Art = preload("res://tools/art.gd")
+const RuinsArt = preload("res://tools/ruins_art.gd")
 const Draw = preload("res://tools/draw.gd")
 
 const PAD := 2
@@ -9,19 +10,29 @@ const ATLAS_W := 128
 const MAX_SIDE := 4096
 const SAFE := "^[a-z0-9_.-]+$"
 const FPS := {"crab_walk": 8, "coin_spin": 10}
-const PACK_NAME := "Tidepool Town"
 const PACK_VERSION := "1.0.0"
 
+var pack_name := "Tidepool Town"
+var pack_slug := "tidepool-town"
+var is_ruins := false
 var issues: Array = []
 
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out_dir: String = args[0] if args.size() > 0 else "out"
+	if args.size() > 1:
+		if args[1] != "ruins":
+			push_error("Unknown pack: " + args[1])
+			quit(1)
+			return
+		is_ruins = true
+		pack_name = "Mossbound Ruins"
+		pack_slug = "mossbound-ruins"
 	out_dir = ProjectSettings.globalize_path(out_dir) if out_dir.begins_with("res://") else out_dir
 	DirAccess.make_dir_recursive_absolute(out_dir + "/pack/singles")
 
-	var art: Dictionary = Art.build()
+	var art: Dictionary = RuinsArt.build() if is_ruins else Art.build()
 	var names: Array = art.keys()
 	names.sort()
 	var qa: Dictionary = _run_qa(art, names)
@@ -44,7 +55,7 @@ func _init() -> void:
 	_write_preview(out_dir + "/preview.png", art, names)
 	_write_text(out_dir + "/pack/LICENSE.txt", _license())
 	_write_text(out_dir + "/pack/README.txt", _readme(names, packed))
-	_zip(out_dir + "/pack", out_dir + "/tidepool-town.zip")
+	_zip(out_dir + "/pack", out_dir + "/" + pack_slug + ".zip")
 	print("PACKED: %d images, atlas %dx%d, fill %.1f%%" % [names.size(), atlas.get_width(), atlas.get_height(), packed.fill])
 	quit(0)
 
@@ -215,7 +226,7 @@ func _atlas_json(packed: Dictionary) -> Dictionary:
 			"trimmed": r.size != it.src,
 		}
 	var a: Image = packed.image
-	return {"meta": {"app": "Ghost Pack Maker", "pack": PACK_NAME, "version": PACK_VERSION, "image": "atlas.png",
+	return {"meta": {"app": "Ghost Pack Maker", "pack": pack_name, "version": PACK_VERSION, "image": "atlas.png",
 		"size": {"w": a.get_width(), "h": a.get_height()}, "scale": "1", "filter": "nearest"}, "frames": frames}
 
 
@@ -283,8 +294,11 @@ func _zip_dir(z: ZIPPacker, dir: String, rel: String) -> void:
 
 
 func _license() -> String:
-	return "%s v%s\nMade by Ghost (Paul Bernard) with Ghost Code.\nAll art is original and drawn by code, not copied from any game or artist.\nYou may use it in personal and commercial games. You may not resell or redistribute the files as an asset pack.\n" % [PACK_NAME, PACK_VERSION]
+	return "%s v%s\nMade by Ghost (Paul Bernard) with Ghost Code.\nAll art is original and drawn by code, not copied from any game or artist.\nYou may use it in personal and commercial games. You may not resell or redistribute the files as an asset pack.\n" % [pack_name, PACK_VERSION]
 
 
-func _readme(names: Array, packed: Dictionary) -> String:
-	return "%s v%s\n\n%d images, 16x16 px, one atlas (atlas.png + atlas.json).\n\nSetup in 3 steps (Godot 4):\n1. Copy this folder into your project.\n2. For sharp pixels, open Project > Project Settings > Rendering > Textures and set Canvas Textures > Default Texture Filter to Nearest. (Or select one node and set CanvasItem > Texture > Filter to Nearest.)\n3. Use animations.json for frame names and speeds (crab_walk 8 fps, coin_spin 10 fps).\n\nFolder singles/ has every image on its own.\n" % [PACK_NAME, PACK_VERSION, names.size()]
+func _readme(names: Array, _packed: Dictionary) -> String:
+	var usage := "Use animations.json for frame names and speeds (crab_walk 8 fps, coin_spin 10 fps)."
+	if is_ruins:
+		usage = "Use ground_left, ground_middle and ground_right side by side; repeat the middle piece to extend a ledge. Use the platform pieces the same way for floating platforms. Stack pillar base, middle and top; place decorations on a separate layer. Set up collision shapes in Godot yourself."
+	return "%s v%s\n\n%d images, 16x16 px, one atlas (atlas.png + atlas.json).\n\nSetup in 3 steps (Godot 4):\n1. Copy this folder into your project.\n2. For sharp pixels, open Project > Project Settings > Rendering > Textures and set Canvas Textures > Default Texture Filter to Nearest. (Or select one node and set CanvasItem > Texture > Filter to Nearest.)\n3. %s\n\nFolder singles/ has every image on its own. The atlas JSON includes trimmed frame positions and original sizes.\n" % [pack_name, PACK_VERSION, names.size(), usage]
