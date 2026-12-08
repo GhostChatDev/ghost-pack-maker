@@ -55,6 +55,8 @@ jobs:
         run: godot --headless --path godot --script res://game/test_player.gd
       - name: Lantern and wisps (STEP 3+4)
         run: godot --headless --path godot --script res://game/test_wisps.gd
+      - name: Wisp Mother and difficulty config (STEP 5+6)
+        run: godot --headless --path godot --script res://game/test_boss.gd
       - name: Window fills with the scene (display settings)
         run: godot --headless --path godot --script res://game/test_display.gd
       - name: Swing hint only at the boss
