@@ -82,6 +82,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		else:
 			s.toggle_lantern()
 		play("lantern")
+	elif e.is_action_pressed("jump"):
+		s.jump_pressed()
 	elif e.is_action_pressed("swing"):
 		play("swing")
 		var hit: bool = s.attack()
@@ -181,6 +183,10 @@ func _draw() -> void:
 		draw_texture_rect(world_tex["world_slope_right"], Rect2(32 * 16, GROUND_Y - 16, 16, 16), false)
 	if world_tex.has("world_island_small"):
 		draw_texture_rect(world_tex["world_island_small"], Rect2(28 * 16, GROUND_Y - 112, 32, 32), false)
+	# the walkable ledge in the safe room (matches GameState.PLATFORM)
+	if s.zone == int(GameState.PLATFORM.zone):
+		for px in range(int(GameState.PLATFORM.x1), int(GameState.PLATFORM.x2), 16):
+			draw_texture_rect(tile_tex, Rect2(px, GameState.PLATFORM.y, 16, 16), false)
 	# zone marker + exit
 	if s.zone < GameState.BOSS_ZONE:
 		draw_rect(Rect2(GameState.EXIT_X, GROUND_Y - 48, 6, 48), Color("3d5a80"))
@@ -197,11 +203,11 @@ func _draw() -> void:
 	keys.sort()
 	var tex: ImageTexture = hero_tex[keys[int(frame_t * 6.0) % keys.size()]]
 	var hero_tint := Color(1.6, 1.6, 1.6) if feel.flash_t > 0.0 else Color(1, 1, 1)
-	draw_texture_rect(tex, Rect2(s.player_x - 48, GROUND_Y - 96, 96, 96), false, hero_tint)
+	draw_texture_rect(tex, Rect2(s.player_x - 48, s.player_y - 96, 96, 96), false, hero_tint)
 	# slash arc while a swing is fresh
 	if swing_t > 0.0 and fx_tex.has("fx_slash_01"):
 		var sf: int = clampi(int((0.18 - swing_t) / 0.06), 0, 2)
-		draw_texture_rect(fx_tex["fx_slash_%02d" % (sf + 1)], Rect2(s.player_x + 20, GROUND_Y - 96, 72, 72), false)
+		draw_texture_rect(fx_tex["fx_slash_%02d" % (sf + 1)], Rect2(s.player_x + 20, s.player_y - 96, 72, 72), false)
 	# pooled particles: sparks and dust from the feel pool, drawn small
 	for p in feel.particles:
 		if not p.active:
@@ -224,12 +230,12 @@ func _draw() -> void:
 	# darkness, then the lantern light: the radius visibly changes
 	draw_rect(Rect2(0, 0, 640, GROUND_Y), Color(0, 0, 0.02, 0.72))
 	var r: float = s.light_radius()
-	draw_circle(Vector2(s.player_x, GROUND_Y - 48), r, Color(1.0, 0.85, 0.5, 0.16 if s.lantern_on else 0.06))
-	draw_arc(Vector2(s.player_x, GROUND_Y - 48), r, 0, TAU, 48, Color(1, 0.85, 0.5, 0.5), 1.5)
+	draw_circle(Vector2(s.player_x, s.player_y - 48), r, Color(1.0, 0.85, 0.5, 0.16 if s.lantern_on else 0.06))
+	draw_arc(Vector2(s.player_x, s.player_y - 48), r, 0, TAU, 48, Color(1, 0.85, 0.5, 0.5), 1.5)
 	# HUD
 	var f := ThemeDB.fallback_font
 	draw_string(f, Vector2(8, 20), "Zone: %s   HP: %d   Lantern: %s   Wisps hunting: %d" % [GameState.ZONES[s.zone], s.player_hp, "ON" if s.lantern_on else "OUT", s.aggro_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e0e1dd"))
-	draw_string(f, Vector2(8, 38), "Arrows move | L lantern | Space swing | F5 save | F9 load", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("778da9"))
+	draw_string(f, Vector2(8, 38), "Arrows move | W/Up jump | L lantern | Space swing | F5/F9 save/load", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("778da9"))
 	if status != "":
 		draw_string(f, Vector2(8, 58), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffb703"))
 	if s.phase == "story":
