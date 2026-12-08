@@ -1,0 +1,7 @@
+; Ghost Pack Maker: makes, checks and packs 2D asset packs. Godot 4.4+
+config_version=5
+
+[application]
+
+config/name="Ghost Pack Maker"
+config/features=PackedStringArray("4.4")
