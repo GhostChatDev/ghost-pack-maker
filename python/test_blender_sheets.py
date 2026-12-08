@@ -91,31 +91,30 @@ check(spread <= 1, "idle and run stand on the same ground line")
 prev = Image.open(os.path.join(OUT, "preview_hero.png"))
 check(prev.width >= 1000 and prev.height >= 600, "large preview exists")
 
-# The idle blink must be visible: frame 4's closed lid removes eye pixels
-# around the eyes, located FROM THE DATA: the white eye dot marks the eye
-# rows in frame 0 (proportions can change without breaking this). The band
-# is dot rows +/-6, so head sway of +/-3 deg stays inside the measurement.
+# The idle blink must be visible: frame 4's closed lid adds dark pixels
+# around the eyes. The eye rows are located FROM THE DATA: frame 0's white
+# eye dot marks the eye (proportions can change without breaking this); the
+# band is dot rows -4/+4, wide enough that +/-3 deg head sway stays inside.
 a, im = SHEETS["idle"]
 f0 = im.crop((0, 0, a["frame_w"], 96))
-# Locate the eye FROM THE DATA: the eye sphere is the only pure-OUTLINE
-# material near the face (skin, hair and wood snap to other colours), so
-# the outline-coloured cluster around z~0.8 of the trim box is the eye.
-# Rows 30-60 cover it with room for the +/-3 deg head sway; proportions
-# can shift inside that window without breaking the measurement.
-eye_rows = [y for y in range(30, 60) for x in range(a["frame_w"])
-            if f0.getpixel((x, y))[3] and f0.getpixel((x, y))[:3] == OUTLINE]
-check(bool(eye_rows), "idle frame 0 shows the dark eye near the face")
-y0 = max(0, min(eye_rows) - 4) if eye_rows else 38
-y1 = min(96, max(eye_rows) + 5) if eye_rows else 58
-face_dark = []
-for i in range(a["frames"]):
+dot_rows = [y for y in range(96) for x in range(a["frame_w"])
+            if f0.getpixel((x, y))[3] and f0.getpixel((x, y))[:3] == (255, 255, 255)]
+check(bool(dot_rows), "idle frame 0 shows the white eye dot near the face")
+y0 = max(0, min(dot_rows) - 4) if dot_rows else 42
+y1 = min(96, max(dot_rows) + 5) if dot_rows else 52
+# The closed lid is a thin dark line: after the ~5x downscale its pixels
+# snap to dark browns as well as OUTLINE. Count any near-dark pixel
+# (r+g+b <= 180 covers OUTLINE 83 and hair 150; skin 607 and wood 250+ stay
+# out), so the lid reads regardless of which dark palette entry it hits.
+def dark_face(i):
     f = im.crop((i * a["frame_w"], y0, (i + 1) * a["frame_w"], y1))
-    face_dark.append(sum(1 for p in px(f) if p[3] and p[:3] == OUTLINE))
+    return sum(1 for p in px(f) if p[3] and sum(p[:3]) <= 180)
+face_dark = [dark_face(i) for i in range(a["frames"])]
 others = sum(v for i, v in enumerate(face_dark) if i != 4) / (a["frames"] - 1)
 print(f"eye band rows {y0}-{y1}; dark px per idle frame: {face_dark}")
-# A CLOSED lid adds dark pixels (skin shows where the open eye's white dot
-# was, and the lid line itself is dark): frame 4 must be ABOVE the others.
-# The control render below proves the change is the lid, not head sway.
+# A CLOSED lid adds dark pixels (the lid line itself is dark): frame 4 must
+# be ABOVE the others (measured margin ~3-4 px). The control render below
+# proves the change is the lid, not head sway.
 check(face_dark[4] >= others + 2,
       f"idle frame 4 blink closes the eyes ({face_dark[4]} vs ~{others:.0f} dark px)")
 check(any(p[3] and p[:3] == (255, 255, 255) for p in px(f0)),
