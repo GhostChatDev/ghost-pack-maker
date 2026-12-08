@@ -1,22 +1,6 @@
 {
   "checks": 1107,
   "errors": 0,
-  "issues": [
-    {
-      "file": "amb_motes_01.png",
-      "message": "3 half-transparent pixels (soft edge)",
-      "severity": "warning"
-    },
-    {
-      "file": "amb_motes_02.png",
-      "message": "3 half-transparent pixels (soft edge)",
-      "severity": "warning"
-    },
-    {
-      "file": "amb_motes_03.png",
-      "message": "4 half-transparent pixels (soft edge)",
-      "severity": "warning"
-    }
-  ],
-  "warnings": 3
+  "issues": [],
+  "warnings": 0
 }
