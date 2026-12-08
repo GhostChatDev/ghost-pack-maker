@@ -80,6 +80,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			feel.hit(0.8, true)
 			feel.burst(s.player_x + 60.0, GROUND_Y - 60.0, 10, "spark")
 			feel.digit(s.player_x + 60.0, GROUND_Y - 90.0, 1)
+			# attack() can set phase to "win" right here, so the chime fires
+			# here too (the step block below only runs while phase is "play").
+			if s.phase == "win":
+				play("win")
 		elif s.swing_blocked_reason() == "shielded":
 			status = "The light shields her. Put it out."
 		else:
@@ -88,10 +92,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		status = "Saved." if s.save_to(SAVE_PATH) else "Save failed."
 	elif e.is_action_pressed("load_game"):
 		status = "Loaded." if s.load_from(SAVE_PATH) else "No save yet."
+		last_hp = s.player_hp # a restore is not damage: no fake hurt feedback
 	elif e.is_action_pressed("restart"):
 		if s.phase == "win" or s.phase == "dead":
 			s = GameState.new()
 			s.dismiss_story()
+			last_hp = s.player_hp
 			status = ""
 
 
@@ -132,8 +138,6 @@ func _process(dt: float) -> void:
 				feel.burst(s.player_x, GROUND_Y - 60.0, 6, "spark")
 				feel.digit(s.player_x, GROUND_Y - 100.0, last_hp - s.player_hp)
 			last_hp = s.player_hp
-			if s.phase == "win":
-				play("win")
 			if s.phase == "dead":
 				feel.hit(1.0, true)
 				feel.burst(s.player_x, GROUND_Y - 60.0, 14, "dust")

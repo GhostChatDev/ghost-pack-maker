@@ -51,6 +51,8 @@ jobs:
         run: godot --headless --path godot --script res://game/test_state.gd
       - name: Combat feel rules (Phase 1)
         run: godot --headless --path godot --script res://game/test_feel.gd
+      - name: Win chime and load feedback (review fixes)
+        run: godot --headless --path godot --script res://game/test_main_feedback.gd
       - name: Input map actions (STEP 1)
         run: godot --headless --path godot --script res://game/test_input.gd
       - name: Player rules (STEP 2)
