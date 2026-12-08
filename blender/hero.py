@@ -177,6 +177,15 @@ for s, (ex, ey) in (("f", (0.145, -0.092)), ("b", (0.203, -0.030))):
     dot = P("sphere", f"eyedot_{s}", (ex + 0.005, ey - 0.036, 0.822),
             (0.021, 0.021, 0.021), "white", bone="head")
     EYES.append(dot)
+# Blink lid bars: wider than the eye discs, slightly in front along -Y.
+# Hidden on open frames; on the blink frame they show while the white dots
+# hide, so the closed lid ADDS dark pixels instead of removing them.
+LIDS = []
+for s, (ex, ey) in (("f", (0.145, -0.092)), ("b", (0.203, -0.030))):
+    lid = P("sphere", f"lid_{s}", (ex, ey - 0.045, 0.81),
+            (0.055, 0.02, 0.018), "eye", bone="head")
+    lid.hide_render = True
+    LIDS.append(lid)
 P("sphere", "smile", (0.175, -0.068, 0.755), (0.010, 0.026, 0.010), "eye",
   rot=(0, 0, math.radians(-35)), bone="head")
 # --- arms + gloves -----------------------------------------------------------
@@ -266,21 +275,21 @@ def pose(angles, bob=0.0, blink=False, lift=0.0):
         B = arm.data.bones[name].matrix_local.to_3x3()
         R = Matrix.Rotation(math.radians(deg), 3, "Y")
         arm.pose.bones[name].rotation_quaternion = (B.inverted() @ R @ B).to_quaternion()
-    # blink: squash the eye's local Z (world UP — bone-parent space is
-    # rotated, so the old scale.y flattened it sideways and the blink never
-    # read) into a closed lid line; hide the white dot for this frame only.
+    # blink: the eye discs stay full size (squashing them REMOVED dark
+    # pixels); a bold dark lid bar shows in front of each eye and the white
+    # dot hides, so the closed frame adds dark pixels that survive downscale.
     for o in EYES:
         o.hide_render = blink and o.name.startswith("eyedot")
-        if o.name.startswith("eye_"):
-            o.scale.z = 0.014 if blink else 0.040
+    for o in LIDS:
+        o.hide_render = not blink
     if os.environ.get("QA_NO_BLINK"):
         # QA only: render frame 4 with the SAME pose but open eyes, so the
-        # blink check can prove the dark-pixel drop comes from the lid,
+        # blink check can prove the dark-pixel gain comes from the lid,
         # not from head sway (the two renders differ only in the eyes).
         for o in EYES:
             o.hide_render = False
-            if o.name.startswith("eye_"):
-                o.scale.z = 0.040
+        for o in LIDS:
+            o.hide_render = True
     bpy.context.view_layer.update()
 
 

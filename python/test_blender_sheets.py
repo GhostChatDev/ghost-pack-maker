@@ -117,6 +117,19 @@ print(f"eye band rows {y0}-{y1}; dark px per idle frame: {face_dark}")
 # proves the change is the lid, not head sway.
 check(face_dark[4] >= others + 2,
       f"idle frame 4 blink closes the eyes ({face_dark[4]} vs ~{others:.0f} dark px)")
+# Same-pose comparison at 96px: frame 4 closed vs the control render (same
+# pose, eyes open), converted with the same shared box. Head sway and breath
+# cancel; only the lid differs. Same +2 threshold, not loosened.
+ctl96 = os.path.join(OUT, "idle_04_open_96.png")
+if os.path.exists(ctl96):
+    op = Image.open(ctl96).convert("RGBA")
+    band = op.crop((0, y0, a["frame_w"], y1))
+    open_dark = sum(1 for p in px(band) if p[3] and sum(p[:3]) <= 180)
+    print(f"same-pose 96px eye band: closed {face_dark[4]} vs open {open_dark}")
+    check(face_dark[4] >= open_dark + 2,
+          f"blink adds >= 2 dark px vs same pose eyes open ({face_dark[4]} vs {open_dark})")
+else:
+    check(False, "same-pose 96px control idle_04_open_96.png missing")
 check(any(p[3] and p[:3] == (255, 255, 255) for p in px(f0)),
       "idle frame 0 shows the white eye highlight")
 check((255, 255, 255) not in {p[:3] for p in px(im.crop((4 * a["frame_w"], y0,
