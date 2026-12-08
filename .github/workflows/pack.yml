@@ -1,0 +1,102 @@
+name: Build pack
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: pack-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  pack:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GODOT_VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Godot
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+      - name: Build pack and QA
+        run: godot --headless --path godot --script res://tools/build_pack.gd -- "$PWD/out"
+      - name: Verify zip
+        run: godot --headless --path godot --script res://tools/verify_pack.gd -- "$PWD/out/tidepool-town.zip"
+      - name: Make PDF guide
+        run: |
+          pip install reportlab pillow
+          python3 python/test_guide.py
+          python3 python/make_guide.py out out/guide.pdf
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tidepool-town
+          path: |
+            out/tidepool-town.zip
+            out/guide.pdf
+            out/preview.png
+      - name: Build and check ruins pack
+        run: |
+          godot --headless --path godot --script res://tools/build_pack.gd -- "$PWD/out/ruins" ruins
+          godot --headless --path godot --script res://tools/verify_pack.gd -- "$PWD/out/ruins/mossbound-ruins.zip"
+          python3 python/test_ruins.py out/ruins/mossbound-ruins.zip
+      - name: Preview keeps true sprite scale
+        run: python3 python/test_preview.py out/ruins
+      - name: layers.json reports real layer sizes (doubled resolution)
+        run: python3 python/test_layer_sizes.py out/ruins
+      - name: Story slice rule tests
+        run: godot --headless --path godot --script res://game/test_state.gd
+      - name: Combat feel rules (Phase 1)
+        run: godot --headless --path godot --script res://game/test_feel.gd
+      - name: Depth layers in the pack (Phase 2)
+        run: |
+          python3 python/test_depth.py out/ruins/mossbound-ruins.zip
+          godot --headless --path godot --script res://game/test_depth.gd
+      - name: Foreground drawn 1:1, listing sizes honest (review fixes)
+        run: |
+          godot --headless --path godot --script res://game/test_fore_scale.gd
+          python3 python/test_listing_sizes.py
+      - name: World pieces, biomes and decorations (Phase 3)
+        run: python3 python/test_world.py out/ruins/pack
+      - name: Win chime and load feedback (review fixes)
+        run: godot --headless --path godot --script res://game/test_main_feedback.gd
+      - name: Input map actions (STEP 1)
+        run: godot --headless --path godot --script res://game/test_input.gd
+      - name: Player rules (STEP 2)
+        run: godot --headless --path godot --script res://game/test_player.gd
+      - name: Lantern and wisps (STEP 3+4)
+        run: godot --headless --path godot --script res://game/test_wisps.gd
+      - name: Wisp Mother and difficulty config (STEP 5+6)
+        run: godot --headless --path godot --script res://game/test_boss.gd
+      - name: Code-made audio (STEP 7)
+        run: godot --headless --path godot --script res://game/test_audio.gd
+      - name: Window fills with the scene (display settings)
+        run: godot --headless --path godot --script res://game/test_display.gd
+      - name: Swing hint only at the boss
+        run: godot --headless --path godot --script res://game/test_swing_hint.gd
+      - name: Story scene loads headless
+        run: |
+          godot --headless --path godot --import
+          godot --headless --path godot --quit-after 5 res://game/main.tscn
+      - name: Ruins PDF guide and store listing images
+        run: |
+          python3 -m pip install matplotlib reportlab pillow
+          python3 python/make_ruins_guide.py out/ruins out/ruins/mossbound-ruins-guide.pdf
+          python3 python/make_listing.py out/ruins out/ruins
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mossbound-ruins
+          if-no-files-found: error
+          path: |
+            out/ruins/mossbound-ruins.zip
+            out/ruins/mossbound-ruins-guide.pdf
+            out/ruins/listing_cover.png
+            out/ruins/listing_contents.png
+            out/ruins/listing_animations.png
+            out/ruins/preview.png
+            out/ruins/qa_report.json

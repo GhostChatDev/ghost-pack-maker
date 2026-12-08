@@ -1,0 +1,301 @@
+{
+  "frames": {
+    "coin_spin_01": {
+      "frame": {
+        "h": 10,
+        "w": 10,
+        "x": 32,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 10,
+        "w": 10,
+        "x": 3,
+        "y": 3
+      },
+      "trimmed": true
+    },
+    "coin_spin_02": {
+      "frame": {
+        "h": 10,
+        "w": 8,
+        "x": 44,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 10,
+        "w": 8,
+        "x": 4,
+        "y": 3
+      },
+      "trimmed": true
+    },
+    "coin_spin_03": {
+      "frame": {
+        "h": 10,
+        "w": 4,
+        "x": 54,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 10,
+        "w": 4,
+        "x": 6,
+        "y": 3
+      },
+      "trimmed": true
+    },
+    "coin_spin_04": {
+      "frame": {
+        "h": 10,
+        "w": 8,
+        "x": 60,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 10,
+        "w": 8,
+        "x": 4,
+        "y": 3
+      },
+      "trimmed": true
+    },
+    "crab_idle_01": {
+      "frame": {
+        "h": 13,
+        "w": 16,
+        "x": 92,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 13,
+        "w": 16,
+        "x": 0,
+        "y": 3
+      },
+      "trimmed": true
+    },
+    "crab_walk_01": {
+      "frame": {
+        "h": 13,
+        "w": 16,
+        "x": 110,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 13,
+        "w": 16,
+        "x": 0,
+        "y": 3
+      },
+      "trimmed": true
+    },
+    "crab_walk_02": {
+      "frame": {
+        "h": 15,
+        "w": 16,
+        "x": 56,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 15,
+        "w": 16,
+        "x": 0,
+        "y": 1
+      },
+      "trimmed": true
+    },
+    "crab_walk_03": {
+      "frame": {
+        "h": 13,
+        "w": 16,
+        "x": 2,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 13,
+        "w": 16,
+        "x": 0,
+        "y": 3
+      },
+      "trimmed": true
+    },
+    "crab_walk_04": {
+      "frame": {
+        "h": 15,
+        "w": 16,
+        "x": 74,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 15,
+        "w": 16,
+        "x": 0,
+        "y": 1
+      },
+      "trimmed": true
+    },
+    "prop_barrel_01": {
+      "frame": {
+        "h": 13,
+        "w": 10,
+        "x": 20,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 13,
+        "w": 10,
+        "x": 3,
+        "y": 2
+      },
+      "trimmed": true
+    },
+    "prop_chest_01": {
+      "frame": {
+        "h": 10,
+        "w": 14,
+        "x": 70,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 10,
+        "w": 14,
+        "x": 1,
+        "y": 5
+      },
+      "trimmed": true
+    },
+    "prop_shell_01": {
+      "frame": {
+        "h": 8,
+        "w": 10,
+        "x": 86,
+        "y": 20
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 8,
+        "w": 10,
+        "x": 3,
+        "y": 5
+      },
+      "trimmed": true
+    },
+    "tile_sand": {
+      "frame": {
+        "h": 16,
+        "w": 16,
+        "x": 2,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 16,
+        "w": 16,
+        "x": 0,
+        "y": 0
+      },
+      "trimmed": false
+    },
+    "tile_stone": {
+      "frame": {
+        "h": 16,
+        "w": 16,
+        "x": 20,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 16,
+        "w": 16,
+        "x": 0,
+        "y": 0
+      },
+      "trimmed": false
+    },
+    "tile_water": {
+      "frame": {
+        "h": 16,
+        "w": 16,
+        "x": 38,
+        "y": 2
+      },
+      "sourceSize": {
+        "h": 16,
+        "w": 16
+      },
+      "spriteSourceSize": {
+        "h": 16,
+        "w": 16,
+        "x": 0,
+        "y": 0
+      },
+      "trimmed": false
+    }
+  },
+  "meta": {
+    "app": "Ghost Pack Maker",
+    "filter": "nearest",
+    "image": "atlas.png",
+    "pack": "Tidepool Town",
+    "scale": "1",
+    "size": {
+      "h": 64,
+      "w": 128
+    },
+    "version": "1.0.0"
+  }
+}

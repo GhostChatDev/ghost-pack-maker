@@ -1,0 +1,9 @@
+{
+	"light_on": 150.0,
+	"light_off": 45.0,
+	"wisp_sight": 30.0,
+	"wisp_speed": 60.0,
+	"hurt_cooldown": 1.0,
+	"player_hp": 5,
+	"boss_hp": 6
+}
