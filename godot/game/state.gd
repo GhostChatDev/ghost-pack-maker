@@ -21,7 +21,9 @@ const JUMP_VY := -330.0
 const COYOTE_TIME := 0.1
 const BUFFER_TIME := 0.1
 ## One walkable ledge in the safe room: land on it from above, walk off it.
-const PLATFORM := {"x1": 300.0, "x2": 380.0, "y": 176.0, "zone": 0}
+## y=192: 48px above the floor, inside the discrete jump apex (~58px), on the
+## 16px grid. y=176 was unreachable by a real jump (proven by test_ledge_reach.gd).
+const PLATFORM := {"x1": 300.0, "x2": 380.0, "y": 192.0, "zone": 0}
 
 var phase := "story" # story -> play -> win | dead
 var zone := 0
@@ -122,9 +124,15 @@ func _step_vertical(dt: float) -> void:
 		coyote_t = 0.0
 		jump_buffer_t = 0.0
 	if not grounded:
+		var prev_y := player_y
 		vy += GRAVITY * dt
 		player_y += vy * dt
-		var fy := floor_y_at(player_x)
+		var fy := GROUND_Y
+		# One-way ledge: crossed from above THIS step (prev_y, not the new y —
+		# a fast fall can step past the ledge top and must still land on it).
+		if zone == int(PLATFORM.zone) and player_x >= PLATFORM.x1 and player_x <= PLATFORM.x2 \
+				and prev_y <= float(PLATFORM.y) + 0.5 and vy >= 0.0:
+			fy = float(PLATFORM.y)
 		if vy >= 0.0 and player_y >= fy:
 			player_y = fy
 			vy = 0.0
