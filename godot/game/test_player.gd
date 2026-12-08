@@ -24,8 +24,9 @@ func _init() -> void:
 	check(p.hit() and p.dead(), "third hit kills")
 	check(not p.hit(), "no damage after death")
 
-	# 2. eight-way movement, diagonals not faster
+	# 2. eight-way movement, diagonals not faster (measured mid-screen, no walls)
 	var m: RefCounted = Player.new()
+	m.pos = Vector2(300.0, 180.0)
 	var start: Vector2 = m.pos
 	m.move(Vector2.RIGHT, 0.5)
 	check(m.pos.x > start.x and is_equal_approx(m.pos.y, start.y), "moves right")
@@ -42,6 +43,7 @@ func _init() -> void:
 	for d in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN,
 			Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		var q: RefCounted = Player.new()
+		q.pos = Vector2(300.0, 180.0)
 		var before: Vector2 = q.pos
 		q.move(d, 0.1)
 		check(q.pos.distance_to(before) > 0.0, "all 8 directions move: %s" % d)

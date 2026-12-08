@@ -49,6 +49,10 @@ jobs:
         run: python3 python/test_preview.py out/ruins
       - name: Story slice rule tests
         run: godot --headless --path godot --script res://game/test_state.gd
+      - name: Input map actions (STEP 1)
+        run: godot --headless --path godot --script res://game/test_input.gd
+      - name: Player rules (STEP 2)
+        run: godot --headless --path godot --script res://game/test_player.gd
       - name: Window fills with the scene (display settings)
         run: godot --headless --path godot --script res://game/test_display.gd
       - name: Swing hint only at the boss

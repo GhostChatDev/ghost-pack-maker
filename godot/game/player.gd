@@ -13,7 +13,7 @@ const MAX_X := 620.0
 const MIN_Y := 120.0
 const MAX_Y := 240.0
 
-var pos := Vector2(40.0, 240.0)
+var pos := Vector2(40.0, 200.0)
 var hp := MAX_HP
 var dodge_t := 0.0
 var dodge_cd := 0.0

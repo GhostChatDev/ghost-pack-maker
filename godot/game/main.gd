@@ -37,32 +37,37 @@ func _unhandled_input(e: InputEvent) -> void:
 	if s.phase == "story":
 		s.dismiss_story()
 		return
-	match e.keycode:
-		KEY_L:
+	# Every control goes through the input map actions (STEP 1), no raw keys.
+	if e.is_action_pressed("lantern_toggle") or e.is_action_pressed("lantern_on") or e.is_action_pressed("lantern_out"):
+		if e.is_action_pressed("lantern_on"):
+			s.lantern_on = true
+		elif e.is_action_pressed("lantern_out"):
+			s.lantern_on = false
+		else:
 			s.toggle_lantern()
-		KEY_SPACE:
-			var hit: bool = s.attack()
-			if hit:
-				status = "The swing lands in the dark."
-			elif s.swing_blocked_reason() == "shielded":
-				status = "The light shields her. Put it out."
-			else:
-				status = ""
-		KEY_F5:
-			status = "Saved." if s.save_to(SAVE_PATH) else "Save failed."
-		KEY_F9:
-			status = "Loaded." if s.load_from(SAVE_PATH) else "No save yet."
-		KEY_R:
-			if s.phase == "win" or s.phase == "dead":
-				s = GameState.new()
-				s.dismiss_story()
-				status = ""
+	elif e.is_action_pressed("swing"):
+		var hit: bool = s.attack()
+		if hit:
+			status = "The swing lands in the dark."
+		elif s.swing_blocked_reason() == "shielded":
+			status = "The light shields her. Put it out."
+		else:
+			status = ""
+	elif e.is_action_pressed("save_game"):
+		status = "Saved." if s.save_to(SAVE_PATH) else "Save failed."
+	elif e.is_action_pressed("load_game"):
+		status = "Loaded." if s.load_from(SAVE_PATH) else "No save yet."
+	elif e.is_action_pressed("restart"):
+		if s.phase == "win" or s.phase == "dead":
+			s = GameState.new()
+			s.dismiss_story()
+			status = ""
 
 
 func _process(dt: float) -> void:
 	frame_t += dt
 	if s.phase == "play":
-		var dir := Input.get_axis("ui_left", "ui_right")
+		var dir := Input.get_axis("move_left", "move_right")
 		s.move(dir, dt)
 		s.step(dt)
 	queue_redraw()
