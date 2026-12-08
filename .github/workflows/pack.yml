@@ -79,6 +79,8 @@ jobs:
         run: godot --headless --path godot --script res://game/test_display.gd
       - name: Swing hint only at the boss
         run: godot --headless --path godot --script res://game/test_swing_hint.gd
+      - name: Jump physics (gap-list A1)
+        run: godot --headless --path godot --script res://game/test_jump.gd
       - name: Story scene loads headless
         run: |
           godot --headless --path godot --import
