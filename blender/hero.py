@@ -312,6 +312,10 @@ def idle_pose(i, n=6):
     }, 0.016 * math.sin(t), i == 4, 0.0)  # breath ~1.5px; one blink on frame 4
 
 
+# Blender's --python exec does NOT put this file's folder on sys.path (plain
+# `python blender/hero.py` does), so add it explicitly: both documented run
+# commands must work.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hero_pose import run_pose_grounded  # noqa: E402  (pure math, tested without bpy)
 
 
