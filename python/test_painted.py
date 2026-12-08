@@ -10,6 +10,8 @@ import struct
 import sys
 import zipfile
 
+from PIL import Image
+
 LAYERS = {"paint_far": 0.1, "paint_mid": 0.3, "paint_near": 0.6, "paint_fore": 1.15}
 PIECES = ["paint_tree_big", "paint_tree_small", "paint_bush", "paint_root_arch", "paint_glow_patch"]
 
@@ -58,6 +60,23 @@ def main(path: str) -> None:
                 check((w, h) == (640, 360), "%s is a 640x360 scene" % n)
         for n in PIECES:
             check(meta.get(n, {}).get("parallax") is None, "%s is a piece, no scroll factor" % n)
+        # Content checks: blank or flat painted art must fail, not just missing files.
+        for n in LAYERS:
+            im = Image.open(io.BytesIO(z.read(meta[n]["file"]))).convert("RGBA")
+            colors = im.getcolors(maxcolors=im.width * im.height)
+            check(colors is not None and len(colors) > 64,
+                  "%s is painted, not flat (%s colours)" % (n, "?" if colors is None else len(colors)))
+            ys = range(0, im.height, max(1, im.height // 16))
+            rows = [tuple(round(sum(im.getpixel((x, y))[c] for x in range(0, im.width, 16))
+                                / len(range(0, im.width, 16))) for c in range(3)) for y in ys]
+            check(len(set(rows)) >= 4, "%s varies top to bottom (gradient/content)" % n)
+        near = Image.open(io.BytesIO(z.read(meta["paint_near"]["file"]))).convert("RGBA")
+        warm = any(p[2] == 4 and p[1][3] > 40 and p[1][0] > p[1][2] + 20
+                   for p in near.getcolors(maxcolors=near.width * near.height))
+        check(warm, "paint_near has warm bark/light pixels (not blank or all-cool)")
+        mid = Image.open(io.BytesIO(z.read(meta["paint_mid"]["file"]))).convert("RGBA")
+        mist = [p[1] for p in mid.getcolors(maxcolors=mid.width * mid.height) if p[2] == 4 and 10 < p[1][3] < 120]
+        check(any(p[2] > p[1][0] for p in mist), "paint_mid haze is cool/cyan, not near-black")
         readme = z.read("README.txt").decode()
         check("painted" in readme.lower(), "README explains the painted style")
     print("PAINTED TESTS: %d checks, %d failed" % (checks, failed))

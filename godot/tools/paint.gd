@@ -103,9 +103,14 @@ static func mist(im: Image, y: int, c: Color) -> void:
 			continue
 		for xx in range(im.get_width()):
 			var old := im.get_pixel(xx, yy)
-			var mix := c.lerp(old, 1.0 - a)
-			mix.a = maxf(old.a, a)
-			im.set_pixel(xx, yy, mix)
+			# Source-over composite: over transparency the mist keeps its own
+			# colour (the old lerp against RGB(0,0,0) came out nearly black).
+			var out_a := a + old.a * (1.0 - a)
+			if out_a <= 0.0:
+				continue
+			var rgb := (Color(c.r, c.g, c.b) * a + Color(old.r, old.g, old.b) * (old.a * (1.0 - a))) / out_a
+			rgb.a = out_a
+			im.set_pixel(xx, yy, rgb)
 
 
 ## Tapered stroke along a quadratic curve (p0 -> control -> p1). Width shrinks

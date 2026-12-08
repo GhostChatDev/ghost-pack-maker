@@ -15,6 +15,13 @@ const ForestArt = preload("res://tools/forest_art.gd")
 
 const SAVE_PATH := "user://lantern_debt.save"
 const GROUND_Y := 240.0
+
+
+## The painted scenes author their ground band at ForestArt.GROUND (300);
+## shift them up so that band lands exactly on the slice floor (240).
+static func painted_layer_y() -> float:
+	return GROUND_Y - float(ForestArt.GROUND)
+
 const SPR_SCALE := 3.0
 const STORY := "The wanderer wakes in the flooded lower ruins with a lantern\nthat is not hers. It burns without oil, and it whispers the name\nof whoever it killed last. The wisps follow its light.\n\nReach the drowned gate. To beat the Wisp Mother: put the light out.\n\nPress any key."
 
@@ -181,11 +188,12 @@ func _draw() -> void:
 		if src.has(key):
 			var lw := 640.0
 			var off: float = fposmod(s.player_x * float(layer[1]), lw)
-			draw_texture_rect(src[key], Rect2(-off, 0, lw, 360), false)
-			draw_texture_rect(src[key], Rect2(lw - off, 0, lw, 360), false)
-	if painted and paint_tex.has("paint_tree_big"):
-		# the big painted tree stands on the ground line, one piece from the pack
-		draw_texture_rect(paint_tex["paint_tree_big"], Rect2(60, GROUND_Y - 280, 320, 280), false)
+			# painted scenes carry their ground band at y 300: shift up to the floor.
+			var ly: float = painted_layer_y() if painted else 0.0
+			draw_texture_rect(src[key], Rect2(-off, ly, lw, 360), false)
+			draw_texture_rect(src[key], Rect2(lw - off, ly, lw, 360), false)
+	# The great tree is baked into paint_near (it scrolls with the scene):
+	# no second screen-fixed tree piece here, or two trees would overlap.
 	if depth_tex.has("fx_light_shaft"):
 		draw_texture_rect(depth_tex["fx_light_shaft"], Rect2(s.player_x - 40, 0, 80, GROUND_Y), false, Color(1, 1, 1, 0.5))
 	for i in range(40):
