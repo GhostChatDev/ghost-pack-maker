@@ -29,8 +29,9 @@ Mossbound Ruins is an original 2D platformer asset pack, drawn entirely by code 
 - Combat VFX (slash, spark, dust) and ambient life (birds, leaves, water shimmer, motes)
 - 3 colour palettes in palettes.json
 - PDF buyer guide with every real image and the 3-step Godot setup
+- **Unity import script included** (unity/ folder): one menu click slices the atlas and builds every animation clip, Unity 2021.3 LTS+. Honest note: we build and test in Godot, so the script has not been run inside a Unity editor by us — the singles/ PNGs always work as a fallback (steps in unity/README.md).
 
-**Works with:** Godot 4, Unity, Phaser, any engine that reads PNG + JSON. Nearest-neighbour filtering keeps pixels sharp (setup step included).
+**Works with:** Godot 4 (tested), Unity (import script included, not editor-tested by us), Phaser, any engine that reads PNG + JSON. Nearest-neighbour filtering keeps pixels sharp (setup step included).
 
 **Honest notes:** art and animation only — you add collisions, combat logic and gameplay. All art is original, drawn by code; nothing is copied from any game.
 

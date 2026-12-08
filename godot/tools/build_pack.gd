@@ -123,6 +123,8 @@ func _init() -> void:
 	_write_preview(out_dir + "/preview.png", art, sprite_names)
 	_write_text(out_dir + "/pack/LICENSE.txt", _license())
 	_write_text(out_dir + "/pack/README.txt", _readme(names, packed))
+	if is_ruins:
+		_copy_unity(out_dir + "/pack/unity")
 	_zip(out_dir + "/pack", out_dir + "/" + pack_slug + ".zip")
 	print("PACKED: %d images, atlas %dx%d, fill %.1f%%" % [names.size(), atlas.get_width(), atlas.get_height(), packed.fill])
 	quit(0)
@@ -403,6 +405,22 @@ func _zip_dir(z: ZIPPacker, dir: String, rel: String) -> void:
 		_zip_dir(z, dir + "/" + d, rel + d + "/")
 
 
+## Copies the repo's unity/ folder (importer script + README) into the pack,
+## so buyers get the Unity path without leaving the zip.
+func _copy_unity(dest: String) -> void:
+	var src: String = ProjectSettings.globalize_path("res://").path_join("../unity").simplify_path()
+	DirAccess.make_dir_recursive_absolute(dest + "/Editor")
+	for rel in ["README.md", "Editor/MossboundImporter.cs"]:
+		var bytes := FileAccess.get_file_as_bytes(src + "/" + rel)
+		if bytes.is_empty():
+			push_error("unity file missing: " + src + "/" + rel)
+			quit(1)
+			return
+		var f := FileAccess.open(dest + "/" + rel, FileAccess.WRITE)
+		f.store_buffer(bytes)
+		f.close()
+
+
 func _license() -> String:
 	return "%s v%s\nMade by Ghost (Paul Bernard) with Ghost Code.\nAll art is original and drawn by code, not copied from any game or artist.\nYou may use it in personal and commercial games. You may not resell or redistribute the files as an asset pack.\n" % [pack_name, PACK_VERSION]
 
@@ -410,6 +428,6 @@ func _license() -> String:
 func _readme(names: Array, _packed: Dictionary) -> String:
 	var usage := "Use animations.json for frame names and speeds (crab_walk 8 fps, coin_spin 10 fps)."
 	if is_ruins:
-		usage = "Backgrounds: layers/ holds wide parallax scenes (640x360) plus foreground strips; layers.json gives each layer's scroll factor (far 0.1, mid 0.3, near 0.6, foreground 1.15). Draw them behind the play layer, repeating horizontally. Place ground_left, ground_middle and ground_right side by side; repeat the middle to extend a ledge. Use the platform pieces the same way. Stack pillar pieces and add decorations on a separate layer. Set up collision shapes yourself. Use animations.json for the wanderer and the sentry, wisp and bruiser enemies. Enemy idle, run and attack have four frames each; hurt has one pose. Fight animations are art only; add combat and collisions in your game. Two art styles ship: the pixel set above, and a soft painted set in layers/painted/ with painted.json (same parallax factors: far 0.1, mid 0.3, near 0.6, foreground 1.15) plus tree, bush, root and glow pieces. Mix them or pick one style."
+		usage = "Backgrounds: layers/ holds wide parallax scenes (640x360) plus foreground strips; layers.json gives each layer's scroll factor (far 0.1, mid 0.3, near 0.6, foreground 1.15). Draw them behind the play layer, repeating horizontally. Place ground_left, ground_middle and ground_right side by side; repeat the middle to extend a ledge. Use the platform pieces the same way. Stack pillar pieces and add decorations on a separate layer. Set up collision shapes yourself. Use animations.json for the wanderer and the sentry, wisp and bruiser enemies. Enemy idle, run and attack have four frames each; hurt has one pose. Fight animations are art only; add combat and collisions in your game. Two art styles ship: the pixel set above, and a soft painted set in layers/painted/ with painted.json (same parallax factors: far 0.1, mid 0.3, near 0.6, foreground 1.15) plus tree, bush, root and glow pieces. Mix them or pick one style. Unity: the unity/ folder holds an editor import script and its own README (Unity 2021.3 LTS+). It slices the atlas and builds animation clips for you. It has NOT been run inside a Unity editor by us; if it fails on your version, drag in singles/ PNGs and set Filter Mode to Point."
 	var sizes := "16x16 px terrain and 32x32 px character frames" if is_ruins else "16x16 px"
 	return "%s v%s\n\n%d images, %s, one atlas (atlas.png + atlas.json).\n\nSetup in 3 steps (Godot 4):\n1. Copy this folder into your project.\n2. For sharp pixels, open Project > Project Settings > Rendering > Textures and set Canvas Textures > Default Texture Filter to Nearest. (Or select one node and set CanvasItem > Texture > Filter to Nearest.)\n3. %s\n\nFolder singles/ has every image on its own. The atlas JSON includes trimmed frame positions and original sizes.\n" % [pack_name, PACK_VERSION, names.size(), sizes, usage]
