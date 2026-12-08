@@ -34,11 +34,12 @@ func _init() -> void:
 		print("FAIL: missing light shaft")
 		fails += 1
 	var normals := 0
+	var terrain: Dictionary = preload("res://tools/ruins_art.gd").build()
 	for n in art:
 		if String(n).ends_with("_normal"):
 			normals += 1
 			var nm: Image = art[n]
-			var base: Image = art[String(n).trim_suffix("_normal")]
+			var base: Image = terrain[String(n).trim_suffix("_normal")]
 			if nm.get_size() != base.get_size():
 				print("FAIL: normal map size mismatch " + String(n))
 				fails += 1

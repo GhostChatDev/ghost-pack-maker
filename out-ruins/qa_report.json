@@ -1,7 +1,22 @@
 {
-  "checks": 752,
+  "checks": 847,
   "errors": 0,
   "issues": [
+    {
+      "file": "amb_motes_01.png",
+      "message": "3 half-transparent pixels (soft edge)",
+      "severity": "warning"
+    },
+    {
+      "file": "amb_motes_02.png",
+      "message": "3 half-transparent pixels (soft edge)",
+      "severity": "warning"
+    },
+    {
+      "file": "amb_motes_03.png",
+      "message": "4 half-transparent pixels (soft edge)",
+      "severity": "warning"
+    },
     {
       "file": "tile_dark_stone.png",
       "message": "seam score 36.0 (below 50)",
@@ -13,5 +28,5 @@
       "severity": "warning"
     }
   ],
-  "warnings": 2
+  "warnings": 5
 }

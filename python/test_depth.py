@@ -34,7 +34,11 @@ def main(path: str) -> None:
             assert frames == [f"{group}_{i:02d}" for i in range(1, count + 1)], f"wrong frames for {group}"
             assert animations[group]["fps"] > 0
         normals = [n for n in atlas["frames"] if n.endswith("_normal")]
-        assert len(normals) >= 3, f"expected tile normal maps, found {len(normals)}"
+        tiles = [n for n in atlas["frames"] if n.startswith("tile_") and not n.endswith("_normal")]
+        assert tiles, "no tiles in atlas"
+        for tile in tiles:
+            assert tile + "_normal" in atlas["frames"], f"tile {tile} has no normal map"
+        assert len(normals) == len(tiles), f"{len(normals)} normal maps for {len(tiles)} tiles"
         assert "fx_light_shaft" in atlas["frames"], "missing light shaft sprite"
         guide = archive.read("README.txt").decode("utf-8")
         assert "layers.json" in guide and "parallax" in guide, "README does not explain the layers"

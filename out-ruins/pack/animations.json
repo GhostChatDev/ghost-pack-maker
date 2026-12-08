@@ -1,4 +1,43 @@
 {
+  "amb_birds": {
+    "fps": 6,
+    "frames": [
+      "amb_birds_01",
+      "amb_birds_02",
+      "amb_birds_03",
+      "amb_birds_04"
+    ],
+    "loop": true
+  },
+  "amb_leaves": {
+    "fps": 6,
+    "frames": [
+      "amb_leaves_01",
+      "amb_leaves_02",
+      "amb_leaves_03",
+      "amb_leaves_04"
+    ],
+    "loop": true
+  },
+  "amb_motes": {
+    "fps": 4,
+    "frames": [
+      "amb_motes_01",
+      "amb_motes_02",
+      "amb_motes_03"
+    ],
+    "loop": true
+  },
+  "amb_shimmer": {
+    "fps": 8,
+    "frames": [
+      "amb_shimmer_01",
+      "amb_shimmer_02",
+      "amb_shimmer_03",
+      "amb_shimmer_04"
+    ],
+    "loop": true
+  },
   "enemy_bruiser_attack": {
     "fps": 10,
     "frames": [

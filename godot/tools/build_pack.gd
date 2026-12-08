@@ -144,7 +144,12 @@ func _run_qa(art: Dictionary, names: Array) -> Dictionary:
 		var is_tile: bool = n.begins_with("tile_")
 		# wide background layers and the water shimmer are flat scenes, not cut-out sprites
 		var is_flat: bool = n.begins_with("bg_") or n.begins_with("amb_shimmer")
-		if is_tile:
+		# the light shaft is a soft additive overlay: it is drawn with partial alpha
+		# on purpose, so "no opaque pixel" is not empty for it
+		if n == "fx_light_shaft":
+			if transparent == im.get_width() * im.get_height():
+				_flag("error", f, "empty image")
+		elif is_tile:
 			if transparent > 0 or halo > 0:
 				_flag("error", f, "tile must be fully opaque")
 		elif is_flat:
