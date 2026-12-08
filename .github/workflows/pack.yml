@@ -1,0 +1,41 @@
+name: Build pack
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: pack-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  pack:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GODOT_VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Godot
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+      - name: Build pack and QA
+        run: godot --headless --path godot --script res://tools/build_pack.gd -- "$PWD/out"
+      - name: Verify zip
+        run: godot --headless --path godot --script res://tools/verify_pack.gd -- "$PWD/out/tidepool-town.zip"
+      - name: Make PDF guide
+        run: |
+          pip install reportlab pillow
+          python3 python/make_guide.py out out/guide.pdf
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tidepool-town
+          path: |
+            out/tidepool-town.zip
+            out/guide.pdf
+            out/preview.png

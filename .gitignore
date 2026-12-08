@@ -1,0 +1,4 @@
+out/
+ghost-scratch/
+.godot/
+__pycache__/
