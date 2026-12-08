@@ -189,11 +189,12 @@ def build_golem():
     r.P("sphere", "g_hump", (-0.18, 0, 0.82), (0.16, 0.20, 0.14), "stone_d", bone="spine")
     r.P("sphere", "g_backmoss", (-0.20, -0.06, 0.90), (0.15, 0.16, 0.06), "moss", bone="spine")
     r.P("sphere", "g_chestmoss", (0.05, -0.20, 0.86), (0.14, 0.08, 0.06), "moss", bone="spine")
-    # carved glowing rune on the near chest face (original angular glyph)
-    r.P("cyl", "g_rune0", (0.10, -0.245, 0.66), (0.013, 0.013, 0.13), "ember", bone="spine")
-    r.P("cyl", "g_rune1", (0.145, -0.245, 0.705), (0.012, 0.012, 0.09), "ember",
+    # carved glowing rune on the near chest face (original angular glyph),
+    # proud of the torso surface (y=-0.30) so the side camera sees it whole
+    r.P("cyl", "g_rune0", (0.16, -0.30, 0.66), (0.016, 0.016, 0.16), "ember", bone="spine")
+    r.P("cyl", "g_rune1", (0.21, -0.30, 0.715), (0.014, 0.014, 0.11), "ember",
         rot=(0, math.radians(50), 0), bone="spine")
-    r.P("cyl", "g_rune2", (0.145, -0.245, 0.615), (0.012, 0.012, 0.09), "ember",
+    r.P("cyl", "g_rune2", (0.21, -0.30, 0.605), (0.014, 0.014, 0.11), "ember",
         rot=(0, math.radians(-50), 0), bone="spine")
     # shoulders with moss caps + twig sprigs, long arms, boulder fists
     for s, y in (("f", -0.30), ("b", 0.30)):
@@ -203,30 +204,30 @@ def build_golem():
             "moss", bone="spine")
         r.P("cone", f"g_sprig_{s}", (-0.06, y, 1.06), (0.02, 0.02, 0.10),
             "moss", rot=(0, math.radians(15), 0), bone="spine")
-        r.P("sphere", f"g_upper_{s}", (0.03, y * 1.1, 0.66), (0.10, 0.09, 0.20),
+        r.P("sphere", f"g_upper_{s}", (-0.09, y * 1.1, 0.66), (0.10, 0.09, 0.20),
             "stone", bone=f"arm_{s}")
-        r.P("sphere", f"g_fore_{s}", (0.07, y * 1.15, 0.42), (0.11, 0.10, 0.16),
+        r.P("sphere", f"g_fore_{s}", (-0.05, y * 1.15, 0.42), (0.11, 0.10, 0.16),
             "stone_d", bone=f"arm_{s}")
-        r.P("sphere", f"g_fist_{s}", (0.10, y * 1.18, 0.235), (0.13, 0.11, 0.115),
+        r.P("sphere", f"g_fist_{s}", (-0.02, y * 1.18, 0.235), (0.13, 0.11, 0.115),
             "stone", bone=f"arm_{s}")
-        r.P("sphere", f"g_knuck_{s}", (0.19, y * 1.18, 0.21), (0.045, 0.05, 0.05),
+        r.P("sphere", f"g_knuck_{s}", (0.07, y * 1.18, 0.21), (0.045, 0.05, 0.05),
             "stone_d", bone=f"arm_{s}")
-        r.P("sphere", f"g_fistmoss_{s}", (0.06, y * 1.22, 0.30), (0.07, 0.05, 0.035),
+        r.P("sphere", f"g_fistmoss_{s}", (-0.06, y * 1.22, 0.30), (0.07, 0.05, 0.035),
             "moss", bone=f"arm_{s}")
-    # small head sunk between shoulders, heavy brow, amber eyes, mouth line
-    r.P("sphere", "g_head", (0.10, 0, 1.03), (0.145, 0.13, 0.12), "stone", bone="head")
-    r.P("cyl", "g_brow", (0.19, -0.02, 1.075), (0.03, 0.11, 0.035), "stone_d",
+    # small head above the shoulder line, heavy brow, amber eyes, mouth line
+    r.P("sphere", "g_head", (0.10, 0, 1.10), (0.145, 0.13, 0.12), "stone", bone="head")
+    r.P("cyl", "g_brow", (0.20, -0.02, 1.16), (0.03, 0.035, 0.11), "stone_d",
         rot=(math.pi / 2, 0, 0), bone="head")
     for s, y in (("f", -0.055), ("b", 0.055)):
-        r.P("sphere", f"g_eye_{s}", (0.225, y, 1.03), (0.027, 0.026, 0.026),
+        r.P("sphere", f"g_eye_{s}", (0.225, y, 1.10), (0.027, 0.026, 0.026),
             "ember", bone="head")
-    r.P("cyl", "g_mouth", (0.215, -0.02, 0.965), (0.008, 0.055, 0.012), "eye",
+    r.P("cyl", "g_mouth", (0.235, -0.02, 1.045), (0.008, 0.012, 0.055), "eye",
         rot=(math.pi / 2, 0, 0), bone="head")
-    r.P("sphere", "g_crownmoss", (0.06, 0, 1.13), (0.12, 0.11, 0.05), "moss", bone="head")
+    r.P("sphere", "g_crownmoss", (0.06, 0, 1.20), (0.12, 0.11, 0.05), "moss", bone="head")
     r.build([
         ("root", (0, 0, 0), (0, 0, 1), None),
         ("spine", (0, 0, 0.35), (0, 0, 0.90), "root"),
-        ("head", (0.05, 0, 0.92), (0.10, 0, 1.15), "spine"),
+        ("head", (0.05, 0, 0.98), (0.10, 0, 1.22), "spine"),
         ("arm_f", (0.0, -0.30, 0.88), (0.10, -0.35, 0.24), "spine"),
         ("arm_b", (0.0, 0.30, 0.88), (0.10, 0.35, 0.24), "spine"),
         ("leg_f", (0, -0.14, 0.34), (0.02, -0.14, 0.05), "root"),
