@@ -183,12 +183,13 @@ def build_golem():
         r.P("sphere", f"g_anklemoss_{s}", (0.0, y - 0.04, 0.13), (0.08, 0.06, 0.04),
             "moss", bone=f"leg_{s}")
     # torso: barrel chest, belly, back hump
-    r.P("sphere", "g_torso", (0, 0, 0.62), (0.30, 0.27, 0.33), "stone", bone="spine")
-    r.P("sphere", "g_chest", (0.13, 0, 0.70), (0.19, 0.23, 0.22), "stone", bone="spine")
-    r.P("sphere", "g_belly", (0.03, 0, 0.44), (0.24, 0.22, 0.15), "stone_d", bone="spine")
-    r.P("sphere", "g_hump", (-0.18, 0, 0.82), (0.16, 0.20, 0.14), "stone_d", bone="spine")
-    r.P("sphere", "g_backmoss", (-0.20, -0.06, 0.90), (0.15, 0.16, 0.06), "moss", bone="spine")
-    r.P("sphere", "g_chestmoss", (0.05, -0.20, 0.86), (0.14, 0.08, 0.06), "moss", bone="spine")
+    r.P("sphere", "g_torso", (0, 0, 0.62), (0.36, 0.28, 0.32), "stone", bone="spine")
+    r.P("sphere", "g_chest", (0.20, 0, 0.70), (0.24, 0.24, 0.23), "stone", bone="spine")
+    r.P("sphere", "g_belly", (0.06, 0, 0.44), (0.30, 0.23, 0.16), "stone_d", bone="spine")
+    r.P("sphere", "g_hump", (-0.24, 0, 0.82), (0.18, 0.21, 0.15), "stone_d", bone="spine")
+    r.P("sphere", "g_backmoss", (-0.24, -0.10, 0.92), (0.20, 0.18, 0.07), "moss", bone="spine")
+    r.P("sphere", "g_chestmoss", (0.10, -0.24, 0.88), (0.18, 0.09, 0.07), "moss", bone="spine")
+    r.P("sphere", "g_bellymoss", (-0.10, -0.20, 0.46), (0.14, 0.07, 0.06), "moss", bone="spine")
     # carved glowing rune on the near chest face (original angular glyph),
     # proud of the torso surface (y=-0.30) so the side camera sees it whole
     r.P("cyl", "g_rune0", (0.16, -0.30, 0.66), (0.016, 0.016, 0.16), "ember", bone="spine")
@@ -204,22 +205,22 @@ def build_golem():
             "moss", bone="spine")
         r.P("cone", f"g_sprig_{s}", (-0.06, y, 1.06), (0.02, 0.02, 0.10),
             "moss", rot=(0, math.radians(15), 0), bone="spine")
-        r.P("sphere", f"g_upper_{s}", (-0.09, y * 1.1, 0.66), (0.10, 0.09, 0.20),
+        r.P("sphere", f"g_upper_{s}", (0.12, y * 1.1, 0.66), (0.11, 0.09, 0.20),
             "stone", bone=f"arm_{s}")
-        r.P("sphere", f"g_fore_{s}", (-0.05, y * 1.15, 0.42), (0.11, 0.10, 0.16),
+        r.P("sphere", f"g_fore_{s}", (0.17, y * 1.15, 0.42), (0.12, 0.10, 0.16),
             "stone_d", bone=f"arm_{s}")
-        r.P("sphere", f"g_fist_{s}", (-0.02, y * 1.18, 0.235), (0.13, 0.11, 0.115),
+        r.P("sphere", f"g_fist_{s}", (0.24, y * 1.18, 0.235), (0.14, 0.11, 0.115),
             "stone", bone=f"arm_{s}")
-        r.P("sphere", f"g_knuck_{s}", (0.07, y * 1.18, 0.21), (0.045, 0.05, 0.05),
+        r.P("sphere", f"g_knuck_{s}", (0.34, y * 1.18, 0.21), (0.05, 0.05, 0.05),
             "stone_d", bone=f"arm_{s}")
-        r.P("sphere", f"g_fistmoss_{s}", (-0.06, y * 1.22, 0.30), (0.07, 0.05, 0.035),
+        r.P("sphere", f"g_fistmoss_{s}", (0.16, y * 1.22, 0.31), (0.09, 0.06, 0.045),
             "moss", bone=f"arm_{s}")
     # small head above the shoulder line, heavy brow, amber eyes, mouth line
     r.P("sphere", "g_head", (0.10, 0, 1.10), (0.145, 0.13, 0.12), "stone", bone="head")
     r.P("cyl", "g_brow", (0.20, -0.02, 1.16), (0.03, 0.035, 0.11), "stone_d",
         rot=(math.pi / 2, 0, 0), bone="head")
     for s, y in (("f", -0.055), ("b", 0.055)):
-        r.P("sphere", f"g_eye_{s}", (0.225, y, 1.10), (0.027, 0.026, 0.026),
+        r.P("sphere", f"g_eye_{s}", (0.225, y, 1.10), (0.034, 0.032, 0.032),
             "ember", bone="head")
     r.P("cyl", "g_mouth", (0.235, -0.02, 1.045), (0.008, 0.012, 0.055), "eye",
         rot=(math.pi / 2, 0, 0), bone="head")
