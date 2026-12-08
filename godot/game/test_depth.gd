@@ -19,7 +19,7 @@ func _init() -> void:
 		if not art.has("bg_%s_fore" % b):
 			print("FAIL: missing foreground " + b)
 			fails += 1
-		elif (art["bg_%s_fore" % b] as Image).get_height() != 32:
+		elif (art["bg_%s_fore" % b] as Image).get_size() != Vector2i(640, 80):
 			print("FAIL: foreground strip wrong height")
 			fails += 1
 	# ambient strips: birds/leaves/shimmer 4 frames, motes 3, light shaft, normals

@@ -190,17 +190,22 @@ static func _nearruins(im: Image, p: Array, sb: int) -> void:
 					Draw.dot(im, tx + 2 + dir * j, by - j / 2 - 2, dark)
 
 
-## foreground strip: W x 32, grass tufts and small stones, transparent above
+## foreground strip: W x 80, drawn 1:1 by the game (no stretch). Grass tufts,
+## small stones and a shaded soil band; transparent above the grass line.
 static func _fore(p: Array) -> Image:
-	var im := Draw.make(W, 32)
+	var im := Draw.make(W, 80)
 	var grass := Color(p[9])
-	Draw.rect(im, 0, 20, W, 12, grass.darkened(0.35))
-	Draw.rect(im, 0, 20, W, 2, grass.darkened(0.15))
+	Draw.rect(im, 0, 50, W, 30, grass.darkened(0.35))
+	Draw.rect(im, 0, 50, W, 3, grass.darkened(0.15))
+	Draw.rect(im, 0, 68, W, 12, Color(p[8])) # soil band under the grass
 	for x in range(0, W, 5):
-		var h: int = 4 + int(Draw.noise(x, 30, 77) * 9.0)
-		Draw.rect(im, x, 20 - h, 2, h, grass.darkened(0.1))
+		var h: int = 6 + int(Draw.noise(x, 30, 77) * 14.0)
+		Draw.rect(im, x, 50 - h, 2, h, grass.darkened(0.1))
+		if Draw.noise(x, 32, 77) > 0.6: # a second, lighter blade
+			Draw.rect(im, x + 3, 50 - h / 2, 1, h / 2, grass)
 		if Draw.noise(x, 31, 77) > 0.8:
-			Draw.rect(im, x + 2, 16, 3, 4, Color(p[8]))
+			Draw.rect(im, x + 2, 44, 4, 6, Color(p[8]))
+			Draw.rect(im, x + 2, 44, 4, 1, Color(p[7])) # stone top highlight
 	return im
 
 
