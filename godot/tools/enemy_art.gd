@@ -18,7 +18,33 @@ static func build() -> Dictionary:
 			for frame in range(4):
 				result["enemy_%s_%s_%02d" % [enemy, action, frame + 1]] = _frame(enemy, action, frame)
 		result["enemy_%s_hurt_01" % enemy] = _frame(enemy, "hurt", 0)
+		for frame in range(4):
+			result["enemy_%s_death_%02d" % [enemy, frame + 1]] = _death_frame(enemy, frame)
 	return result
+
+
+## Death: crumbles over 4 frames. Body shrinks and sinks; debris spreads; the
+## glow (lens/core/ember) fades out last so the kill reads clearly.
+static func _death_frame(enemy: String, frame: int) -> Image:
+	var im := Draw.make(32, 32)
+	var sink: int = frame * 3
+	var w: int = maxi(14 - frame * 3, 2)
+	var h: int = maxi(10 - frame * 2, 1)
+	var top := 14 + sink
+	Draw.rect(im, 16 - w / 2, top, w, h, INK)
+	Draw.rect(im, 17 - w / 2, top + 1, maxi(w - 2, 1), maxi(h - 2, 1), STONE)
+	var core := EMBER if enemy != "wisp" else FIRE
+	if frame < 3:
+		Draw.rect(im, 15, top + 2, 2, 2, core)
+	# debris: same positions every run, spread further each frame
+	for k in range(4 + frame * 2):
+		var dx := int(Draw.noise(k, frame, 7) * 26.0) + 3
+		var dy := 27 - int(Draw.noise(k, frame, 13) * float(frame + 1) * 3.0)
+		Draw.rect(im, dx, mini(dy, 30), 2, 2, STONE if k % 3 else MOSS)
+	if frame >= 2:
+		for k in range(frame):
+			Draw.dot(im, 10 + k * 5, 31, INK)
+	return im
 
 
 static func _frame(enemy: String, action: String, frame: int) -> Image:
