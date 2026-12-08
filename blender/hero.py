@@ -170,8 +170,8 @@ EYES = []
 for s, y in (("f", -0.048), ("b", 0.048)):
     EYES.append(P("sphere", f"eye_{s}", (0.19, y, 0.81),
                   (0.030, 0.030, 0.028), "eye", bone="head"))
-    EYES.append(P("sphere", f"eyedot_{s}", (0.209, y - 0.008, 0.822),
-                  (0.014, 0.014, 0.014), "white", bone="head"))
+    EYES.append(P("sphere", f"eyedot_{s}", (0.218, y - 0.008, 0.824),
+                  (0.018, 0.018, 0.018), "white", bone="head"))
 P("sphere", "smile", (0.196, -0.01, 0.752), (0.009, 0.024, 0.010), "eye",
   rot=(0, math.radians(-15), 0), bone="head")
 # --- arms + gloves -----------------------------------------------------------
@@ -267,6 +267,14 @@ def pose(angles, bob=0.0, blink=False, lift=0.0):
         o.hide_render = blink and o.name.startswith("eyedot")
         if o.name.startswith("eye_"):
             o.scale.z = 0.006 if blink else 0.028
+    if os.environ.get("QA_NO_BLINK"):
+        # QA only: render frame 4 with the SAME pose but open eyes, so the
+        # blink check can prove the dark-pixel drop comes from the lid,
+        # not from head sway (the two renders differ only in the eyes).
+        for o in EYES:
+            o.hide_render = False
+            if o.name.startswith("eye_"):
+                o.scale.z = 0.028
     bpy.context.view_layer.update()
 
 

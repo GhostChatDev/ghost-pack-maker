@@ -92,19 +92,49 @@ prev = Image.open(os.path.join(OUT, "preview_hero.png"))
 check(prev.width >= 1000 and prev.height >= 600, "large preview exists")
 
 # The idle blink must be visible: frame 4's closed lid removes eye pixels
-# from the FACE band. The face sits at z~0.8 of the ~1.6-tall trim box, so
-# its eyes are near rows 38-58 of the 96px cell (rows 0-32 are the staff
-# hook and lantern). One eye is visible in side view (~5-8 dark px), so the
-# honest threshold is a drop of >= 3 dark px vs the mean of the other frames.
+# around the eyes, located FROM THE DATA: the white eye dot marks the eye
+# rows in frame 0 (proportions can change without breaking this). The band
+# is dot rows +/-6, so head sway of +/-3 deg stays inside the measurement.
 a, im = SHEETS["idle"]
+WHITE = (255, 255, 255)
+f0 = im.crop((0, 0, a["frame_w"], 96))
+dot_rows = [y for y in range(96) for x in range(a["frame_w"])
+            if f0.getpixel((x, y))[3] and f0.getpixel((x, y))[:3] == WHITE]
+check(bool(dot_rows), "idle frame 0 shows the white eye dot")
+y0 = max(0, min(dot_rows) - 6) if dot_rows else 38
+y1 = min(96, max(dot_rows) + 7) if dot_rows else 58
 face_dark = []
 for i in range(a["frames"]):
-    f = im.crop((i * a["frame_w"], 38, (i + 1) * a["frame_w"], 58))
+    f = im.crop((i * a["frame_w"], y0, (i + 1) * a["frame_w"], y1))
     face_dark.append(sum(1 for p in px(f) if p[3] and p[:3] == OUTLINE))
 others = sum(v for i, v in enumerate(face_dark) if i != 4) / (a["frames"] - 1)
-print(f"face-band dark px per idle frame: {face_dark}")
+print(f"eye band rows {y0}-{y1}; dark px per idle frame: {face_dark}")
 check(face_dark[4] <= others - 3,
       f"idle frame 4 blink closes the eyes ({face_dark[4]} vs ~{others:.0f} dark px)")
+check(WHITE not in {p[:3] for p in px(im.crop((4 * a["frame_w"], y0,
+                                              5 * a["frame_w"], y1))) if p[3]},
+      "idle frame 4 hides the white eye dot (lid closed)")
+# Control render: frame 4 posed IDENTICALLY but with open eyes (QA_NO_BLINK
+# render pass). The dark-pixel drop between the two isolates the lid from
+# head sway — if the blink stopped working, the drop is 0 and this fails.
+ctl = os.path.join(OUT, "raw", "idle_04_open.png")
+if os.path.exists(ctl):
+    from PIL import ImageChops  # noqa: E402
+    closed = Image.open(os.path.join(OUT, "raw", "idle_04.png")).convert("RGBA")
+    opened = Image.open(ctl).convert("RGBA")
+    bbox = ImageChops.difference(closed, opened).getbbox()
+    check(bbox is not None, "blink changes pixels vs the same pose, eyes open")
+    if bbox:
+        def dark_in(img):
+            # snapped OUTLINE colour: Freestyle anti-aliases the raw line,
+            # so near-black matching would miss it (measured -16 vs +17).
+            f = img.crop(bbox)
+            return sum(1 for p in px(f) if p[3] > 200 and p[:3] == OUTLINE)
+        drop = dark_in(closed) - dark_in(opened)
+        print(f"blink-only diff bbox {bbox}: dark px closed-minus-open = {drop}")
+        check(drop >= 8, "the closed lid adds >= 8 raw dark px (not head sway)")
+else:
+    check(False, "control render idle_04_open.png missing (QA_NO_BLINK pass)")
 
 if FAILS:
     print(f"{len(FAILS)} CHECK(S) FAILED")
