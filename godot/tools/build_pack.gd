@@ -3,13 +3,15 @@ extends SceneTree
 ## Makes the art, runs the QA checks, trims and packs one atlas, writes JSON, preview and zip.
 const Art = preload("res://tools/art.gd")
 const RuinsArt = preload("res://tools/ruins_art.gd")
+const HeroArt = preload("res://tools/hero_art.gd")
 const Draw = preload("res://tools/draw.gd")
 
 const PAD := 2
 const ATLAS_W := 128
 const MAX_SIDE := 4096
 const SAFE := "^[a-z0-9_.-]+$"
-const FPS := {"crab_walk": 8, "coin_spin": 10}
+const FPS := {"crab_walk": 8, "coin_spin": 10, "wanderer_idle": 6, "wanderer_run": 10,
+	"wanderer_jump": 1, "wanderer_fall": 1, "wanderer_hurt": 1, "wanderer_attack": 10}
 const PACK_VERSION := "1.0.0"
 
 var pack_name := "Tidepool Town"
@@ -33,6 +35,8 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir + "/pack/singles")
 
 	var art: Dictionary = RuinsArt.build() if is_ruins else Art.build()
+	if is_ruins:
+		art.merge(HeroArt.build())
 	var names: Array = art.keys()
 	names.sort()
 	var qa: Dictionary = _run_qa(art, names)

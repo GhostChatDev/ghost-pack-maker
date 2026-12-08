@@ -1,5 +1,5 @@
 extends RefCounted
-## An original masked wanderer with a long katana. Every frame uses the same 32px canvas.
+## An original masked wanderer with a long katana. All frames share a 32x32 canvas.
 const Draw = preload("res://tools/draw.gd")
 const INK := Color("172c32")
 const CLOAK := Color("304751")
