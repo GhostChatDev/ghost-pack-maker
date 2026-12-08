@@ -156,6 +156,18 @@ def main(build: str, out_pdf: str) -> None:
     for s in SETUP_STEPS:
         story.append(Paragraph("&bull; " + s, body))
 
+    # --- Unity: the importer that really ships inside the zip ---
+    unity_dir = pack / "unity"
+    if (unity_dir / "Editor" / "MossboundImporter.cs").exists():
+        story.append(Paragraph("Unity (import script included)", h2))
+        story.append(Paragraph(
+            "The zip includes unity/Editor/MossboundImporter.cs. Copy the unity folder into "
+            "Assets/, copy atlas.png, atlas.json and animations.json into Assets/MossboundRuins/, "
+            "then run Tools &gt; Mossbound Ruins &gt; Import pack. It slices the atlas with point "
+            "filtering and bottom-centre pivots and builds one AnimationClip per animation. "
+            "Honest note: the script has not been run inside a Unity editor by us; if your Unity "
+            "version rejects it, drag the PNGs from singles/ in and set Filter Mode to Point.", body))
+
     story.append(Paragraph("Quality checks run on this pack", h2))
     story.append(Paragraph(
         f"{qa['checks']} automatic checks ran before packing: {qa['errors']} errors, {qa['warnings']} warnings. "
