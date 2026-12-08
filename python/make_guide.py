@@ -19,6 +19,16 @@ TEAL = colors.HexColor("#1d6f6a")
 DARK = colors.HexColor("#12353b")
 SAND = colors.HexColor("#f4efe4")
 
+# Godot 4 has no texture Filter option in the Import dock. Filtering is set in the
+# project (default for all 2D) or on each node (CanvasItem > Texture > Filter).
+SETUP_STEPS = [
+    "Copy the pack folder into your project.",
+    "For sharp pixels, open Project > Project Settings > Rendering > Textures and set "
+    "Canvas Textures > Default Texture Filter to Nearest. (Or select one node and set "
+    "CanvasItem > Texture > Filter to Nearest.)",
+    "Read atlas.json for frame positions and animations.json for names and speeds.",
+]
+
 
 def main(build: str, out_pdf: str) -> None:
     b = Path(build)
@@ -75,9 +85,7 @@ def main(build: str, out_pdf: str) -> None:
         story.append(Paragraph(f"<b>{a}</b>: {len(d['frames'])} frames at {d['fps']} fps, loops.", body))
 
     story.append(Paragraph("Setup in 3 steps (Godot 4)", h2))
-    for s in ["Copy the pack folder into your project.",
-              "Select atlas.png and set Filter to Nearest in the Import dock, then press Reimport.",
-              "Read atlas.json for frame positions and animations.json for names and speeds."]:
+    for s in SETUP_STEPS:
         story.append(Paragraph("&bull; " + s, body))
 
     story.append(Paragraph("Quality checks run on this pack", h2))
