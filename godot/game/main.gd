@@ -6,6 +6,7 @@ const GameState = preload("res://game/state.gd")
 const HeroArt = preload("res://tools/hero_art.gd")
 const EnemyArt = preload("res://tools/enemy_art.gd")
 const RuinsArt = preload("res://tools/ruins_art.gd")
+const Sfx = preload("res://game/audio.gd")
 
 const SAVE_PATH := "user://lantern_debt.save"
 const GROUND_Y := 240.0
@@ -18,10 +19,19 @@ var wisp_tex: ImageTexture
 var tile_tex: ImageTexture
 var frame_t := 0.0
 var status := ""
+var players: Dictionary = {} # STEP 7: name -> AudioStreamPlayer, code-made sounds
+var last_hp := 0
+var shot_n := 0
 
 
 func _ready() -> void:
 	s = GameState.new()
+	last_hp = s.player_hp
+	for name in Sfx.all_sounds():
+		var p := AudioStreamPlayer.new()
+		p.stream = Sfx.to_stream(Sfx.all_sounds()[name])
+		add_child(p)
+		players[name] = p
 	var hero: Dictionary = HeroArt.build()
 	for n in hero:
 		if String(n).begins_with("wanderer_idle"):
@@ -34,6 +44,10 @@ func _ready() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if not (e is InputEventKey and e.pressed and not e.echo):
 		return
+	# STEP 8: F12 saves the current frame as a PNG (works on any screen).
+	if e.is_action_pressed("screenshot"):
+		save_screenshot()
+		return
 	if s.phase == "story":
 		s.dismiss_story()
 		return
@@ -45,7 +59,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			s.lantern_on = false
 		else:
 			s.toggle_lantern()
+		play("lantern")
 	elif e.is_action_pressed("swing"):
+		play("swing")
 		var hit: bool = s.attack()
 		if hit:
 			status = "The swing lands in the dark."
@@ -64,12 +80,35 @@ func _unhandled_input(e: InputEvent) -> void:
 			status = ""
 
 
+func play(name: String) -> void:
+	if players.has(name):
+		players[name].play()
+
+
+## STEP 8: save the frame to docs/shots (repo-relative when run from the repo).
+func save_screenshot() -> void:
+	var img := get_viewport().get_texture().get_image()
+	if img == null:
+		return
+	var dir := ProjectSettings.globalize_path("res://").path_join("../docs/shots")
+	DirAccess.make_dir_recursive_absolute(dir)
+	shot_n += 1
+	var path := dir.path_join("frame_%02d.png" % shot_n)
+	img.save_png(path)
+	status = "Screenshot: docs/shots/frame_%02d.png" % shot_n
+
+
 func _process(dt: float) -> void:
 	frame_t += dt
 	if s.phase == "play":
 		var dir := Input.get_axis("move_left", "move_right")
 		s.move(dir, dt)
 		s.step(dt)
+		if s.player_hp < last_hp:
+			play("hurt")
+		last_hp = s.player_hp
+		if s.phase == "win":
+			play("win")
 	queue_redraw()
 
 
