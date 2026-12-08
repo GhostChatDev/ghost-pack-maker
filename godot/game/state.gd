@@ -13,6 +13,17 @@ const WISP_SIGHT := 30.0
 const PLAYER_HP := 5
 const EXIT_X := 600.0
 const SPEED := 120.0
+## Jump physics (gap-list item A1): gravity, ~100ms coyote grace after leaving
+## a ledge, ~100ms buffer so a jump pressed just before landing still counts.
+const GROUND_Y := 240.0
+const GRAVITY := 900.0
+const JUMP_VY := -330.0
+const COYOTE_TIME := 0.1
+const BUFFER_TIME := 0.1
+## One walkable ledge in the safe room: land on it from above, walk off it.
+## y=192: 48px above the floor, inside the discrete jump apex (~58px), on the
+## 16px grid. y=176 was unreachable by a real jump (proven by test_ledge_reach.gd).
+const PLATFORM := {"x1": 300.0, "x2": 380.0, "y": 192.0, "zone": 0}
 
 var phase := "story" # story -> play -> win | dead
 var zone := 0
@@ -29,6 +40,11 @@ var light_off := LIGHT_OFF
 var wisp_sight := WISP_SIGHT
 var wisp_speed := 60.0
 var hurt_cooldown := 1.0
+var player_y := GROUND_Y # feet position; GROUND_Y is the floor
+var vy := 0.0
+var grounded := true
+var coyote_t := 0.0
+var jump_buffer_t := 0.0
 
 
 func _init() -> void:
@@ -84,14 +100,63 @@ func aggro_count() -> int:
 	return n
 
 
+## The floor under x: the ledge only counts when the feet are at or above it
+## (one-way platform: you can walk and jump under it from the ground).
+func floor_y_at(x: float) -> float:
+	if zone == int(PLATFORM.zone) and x >= PLATFORM.x1 and x <= PLATFORM.x2 and player_y <= float(PLATFORM.y) + 0.5:
+		return float(PLATFORM.y)
+	return GROUND_Y
+
+
+## A jump key press: remembered for BUFFER_TIME so it fires on landing.
+func jump_pressed() -> void:
+	if phase == "play":
+		jump_buffer_t = BUFFER_TIME
+
+
+## Gravity, landing, coyote grace and the buffered jump. One fixed step.
+func _step_vertical(dt: float) -> void:
+	coyote_t = maxf(0.0, coyote_t - dt)
+	jump_buffer_t = maxf(0.0, jump_buffer_t - dt)
+	if jump_buffer_t > 0.0 and (grounded or coyote_t > 0.0):
+		vy = JUMP_VY
+		grounded = false
+		coyote_t = 0.0
+		jump_buffer_t = 0.0
+	if not grounded:
+		var prev_y := player_y
+		vy += GRAVITY * dt
+		player_y += vy * dt
+		var fy := GROUND_Y
+		# One-way ledge: crossed from above THIS step (prev_y, not the new y —
+		# a fast fall can step past the ledge top and must still land on it).
+		if zone == int(PLATFORM.zone) and player_x >= PLATFORM.x1 and player_x <= PLATFORM.x2 \
+				and prev_y <= float(PLATFORM.y) + 0.5 and vy >= 0.0:
+			fy = float(PLATFORM.y)
+		if vy >= 0.0 and player_y >= fy:
+			player_y = fy
+			vy = 0.0
+			grounded = true
+
+
 ## Move left/right. Returns true when the exit was reached and the zone advanced.
 func move(dir: float, dt: float) -> bool:
 	if phase != "play":
 		return false
 	player_x = clampf(player_x + dir * SPEED * dt, 20.0, 620.0)
+	# Walking off a ledge: not grounded any more, but coyote grace starts now.
+	if grounded:
+		var fy := floor_y_at(player_x)
+		if fy > player_y + 0.5:
+			grounded = false
+			vy = 0.0
+			coyote_t = COYOTE_TIME
 	if player_x >= EXIT_X and zone < BOSS_ZONE:
 		zone += 1
 		player_x = 40.0
+		player_y = GROUND_Y
+		vy = 0.0
+		grounded = true
 		reset_zone_wisps()
 		return true
 	return false
@@ -101,13 +166,15 @@ func step(dt: float) -> void:
 	if phase != "play":
 		return
 	hurt_cd = maxf(0.0, hurt_cd - dt)
+	_step_vertical(dt)
 	for w in wisps:
 		var d: float = absf(w.x - player_x)
 		# The light radius decides who notices you: lit lantern = seen from far.
 		w.aggro = zone != 0 and d <= light_radius() + wisp_sight
 		if w.aggro:
 			w.x += signf(player_x - w.x) * wisp_speed * dt
-			if absf(w.x - player_x) < 14.0 and hurt_cd <= 0.0:
+			# Wisps drift at ground level: up on the ledge you are out of reach.
+			if absf(w.x - player_x) < 14.0 and absf(player_y - GROUND_Y) < 24.0 and hurt_cd <= 0.0:
 				player_hp -= 1
 				hurt_cd = hurt_cooldown
 				if player_hp <= 0:
@@ -145,7 +212,8 @@ func save_to(path: String) -> bool:
 	if f == null:
 		return false
 	f.store_var({"zone": zone, "lantern_on": lantern_on, "player_x": player_x,
-		"player_hp": player_hp, "boss_hp": boss_hp, "phase": phase})
+		"player_hp": player_hp, "boss_hp": boss_hp, "phase": phase,
+		"player_y": player_y, "vy": vy})
 	f.close()
 	return true
 
@@ -169,5 +237,10 @@ func load_from(path: String) -> bool:
 	player_hp = int(data.get("player_hp", PLAYER_HP))
 	boss_hp = int(data.get("boss_hp", BOSS_HP))
 	phase = String(data.get("phase", "play"))
+	player_y = float(data.get("player_y", GROUND_Y))
+	vy = float(data.get("vy", 0.0))
+	grounded = player_y >= floor_y_at(player_x) - 0.01
+	coyote_t = 0.0
+	jump_buffer_t = 0.0
 	reset_zone_wisps()
 	return true

@@ -45,6 +45,18 @@ jobs:
           godot --headless --path godot --script res://tools/build_pack.gd -- "$PWD/out/ruins" ruins
           godot --headless --path godot --script res://tools/verify_pack.gd -- "$PWD/out/ruins/mossbound-ruins.zip"
           python3 python/test_ruins.py out/ruins/mossbound-ruins.zip
+      - name: Painted style ships beside the pixel one (Phase 5)
+        run: python3 python/test_painted.py out/ruins/mossbound-ruins.zip
+      - name: Unity importer ships inside the zip (Phase 4)
+        run: python3 python/test_unity.py out/ruins/mossbound-ruins.zip
+      - name: Unity sprites stand on the ground (bottom-centre pivot)
+        run: python3 python/test_unity_pivot.py out/ruins/mossbound-ruins.zip
+      - name: Painted demo look + T toggle (no sky gap, no stray tree)
+        run: godot --headless --path godot --script res://game/test_painted_look.gd
+      - name: Listing text matches the pack (sizes + honest Unity wording)
+        run: |
+          python3 python/test_listing_sizes.py
+          python3 python/test_listing_honesty.py
       - name: Preview keeps true sprite scale
         run: python3 python/test_preview.py out/ruins
       - name: layers.json reports real layer sizes (doubled resolution)
@@ -79,6 +91,10 @@ jobs:
         run: godot --headless --path godot --script res://game/test_display.gd
       - name: Swing hint only at the boss
         run: godot --headless --path godot --script res://game/test_swing_hint.gd
+      - name: Jump physics (gap-list A1)
+        run: godot --headless --path godot --script res://game/test_jump.gd
+      - name: Ledge reachable by a real jump (review fix)
+        run: godot --headless --path godot --script res://game/test_ledge_reach.gd
       - name: Story scene loads headless
         run: |
           godot --headless --path godot --import

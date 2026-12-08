@@ -131,9 +131,42 @@ def main(build: str, out_pdf: str) -> None:
         story.append(Paragraph(f"{a}: {len(anims[a]['frames'])} frames at {anims[a]['fps']} fps, "
                                + ("loops" if anims[a]["loop"] else "plays once"), cap))
 
+    # --- second style: the painted set, real files from layers/painted/ ---
+    painted_path = pack / "painted.json"
+    if painted_path.exists():
+        painted = json.loads(painted_path.read_text())
+        story.append(Paragraph("Second style: The Painted Ruins (real files from layers/painted/)", h2))
+        story.append(Paragraph(
+            f"{len(painted)} soft hand-painted-style images ship beside the pixel art: "
+            "parallax scenes with the same sizes and scroll factors, plus tree, bush, root and "
+            "glow pieces. Mix styles or pick one. The playable demo switches styles with the T key.", body))
+        for n in sorted(painted):
+            p = pack / painted[n]["file"]
+            if p.exists():
+                # tall pieces (the big tree) get a height cap so they fit the page
+                w_px, h_px = PI.open(p).size
+                width_mm = min(170.0, 150.0 * w_px / h_px)
+                story.append(scaled(p, width_mm))
+                fac = painted[n]["parallax"]
+                desc = f"scroll factor {fac}" if fac is not None else "scene piece, place by hand"
+                story.append(Paragraph(f"{n} — {painted[n]['width']}x{painted[n]['height']} px, {desc}", cap))
+                story.append(Spacer(1, 2 * mm))
+
     story.append(Paragraph("Setup in 3 steps (Godot 4)", h2))
     for s in SETUP_STEPS:
         story.append(Paragraph("&bull; " + s, body))
+
+    # --- Unity: the importer that really ships inside the zip ---
+    unity_dir = pack / "unity"
+    if (unity_dir / "Editor" / "MossboundImporter.cs").exists():
+        story.append(Paragraph("Unity (import script included)", h2))
+        story.append(Paragraph(
+            "The zip includes unity/Editor/MossboundImporter.cs. Copy the unity folder into "
+            "Assets/, copy atlas.png, atlas.json and animations.json into Assets/MossboundRuins/, "
+            "then run Tools &gt; Mossbound Ruins &gt; Import pack. It slices the atlas with point "
+            "filtering and bottom-centre pivots and builds one AnimationClip per animation. "
+            "Honest note: the script has not been run inside a Unity editor by us; if your Unity "
+            "version rejects it, drag the PNGs from singles/ in and set Filter Mode to Point.", body))
 
     story.append(Paragraph("Quality checks run on this pack", h2))
     story.append(Paragraph(

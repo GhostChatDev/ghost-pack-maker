@@ -9,7 +9,7 @@ Marketplaces: itch.io first, then Gumroad. Label the art as AI-assisted / code-g
 Mossbound Ruins — 2D Platformer Asset Pack (260 sprites, 48 animations, parallax)
 
 ## Short description (under 160 characters)
-Original mossy-ruins platformer pack: full hero animation set, 3 enemies, slopes & floating islands, 3 biomes, 8 parallax scenes. Godot/Unity ready.
+Original mossy-ruins platformer pack: full hero animation set, 3 enemies, slopes & floating islands, 3 biomes, 8 parallax scenes. Godot ready, Unity import script included.
 
 ## Long description
 
@@ -24,12 +24,14 @@ Mossbound Ruins is an original 2D platformer asset pack, drawn entirely by code 
 - 48 animation clips, 161 frames, speeds and loop flags in animations.json
 - Terrain: ground/platform left-middle-right-single, stone tiles, slopes, corners, pillars, arch, floating islands — 19 world pieces, recoloured into 2 more biomes (twilight and sunlit, 19 pieces each)
 - 8 wide parallax background scenes (640×360) + foreground strips (640×80), with scroll factors in layers.json (0.1 / 0.3 / 0.6 / 1.15)
+- **A second art style: The Painted Ruins.** 4 soft hand-painted-style parallax scenes (same sizes and scroll factors) plus 5 painted tree, bush, root and glow pieces in layers/painted/ with painted.json. Mix styles or pick one — same pack, same price. The playable demo switches styles with the T key.
 - 19 decorations: ferns, flowers, mushrooms, vines, rubble, lanterns, crystals
 - Combat VFX (slash, spark, dust) and ambient life (birds, leaves, water shimmer, motes)
 - 3 colour palettes in palettes.json
 - PDF buyer guide with every real image and the 3-step Godot setup
+- **Unity import script included** (unity/ folder): one menu click slices the atlas and builds every animation clip, Unity 2021.3 LTS+. Honest note: we build and test in Godot, so the script has not been run inside a Unity editor by us — the singles/ PNGs always work as a fallback (steps in unity/README.md).
 
-**Works with:** Godot 4, Unity, Phaser, any engine that reads PNG + JSON. Nearest-neighbour filtering keeps pixels sharp (setup step included).
+**Works with:** Godot 4 (tested), Unity (import script included, not editor-tested by us), Phaser, any engine that reads PNG + JSON. Nearest-neighbour filtering keeps pixels sharp (setup step included).
 
 **Honest notes:** art and animation only — you add collisions, combat logic and gameplay. All art is original, drawn by code; nothing is copied from any game.
 

@@ -11,9 +11,24 @@ const Feel = preload("res://game/feel.gd")
 const VfxArt = preload("res://tools/vfx_art.gd")
 const DepthArt = preload("res://tools/depth_art.gd")
 const WorldArt = preload("res://tools/world_art.gd")
+const ForestArt = preload("res://tools/forest_art.gd")
 
 const SAVE_PATH := "user://lantern_debt.save"
 const GROUND_Y := 240.0
+
+
+## The painted scenes author their ground band at ForestArt.GROUND (300);
+## shift them up so that band lands exactly on the slice floor (240).
+static func painted_layer_y() -> float:
+	return GROUND_Y - float(ForestArt.GROUND)
+
+
+## Painted scenes end 60px above the screen bottom (360 - 60 = 300 on screen).
+## This rect fills the rest with painted ground so no sky shows under the bushes.
+static func painted_floor_rect() -> Rect2:
+	var top := painted_layer_y() + 360.0
+	return Rect2(0, top, 640, maxf(0.0, 360.0 - top))
+
 const SPR_SCALE := 3.0
 const STORY := "The wanderer wakes in the flooded lower ruins with a lantern\nthat is not hers. It burns without oil, and it whispers the name\nof whoever it killed last. The wisps follow its light.\n\nReach the drowned gate. To beat the Wisp Mother: put the light out.\n\nPress any key."
 
@@ -33,6 +48,8 @@ var world_tex: Dictionary = {} # Phase 3: slope + floating island, grid proof (v
 var feel_frame := 0
 var feel_acc := 0.0
 var swing_t := 0.0 # seconds left showing the slash arc
+var paint_tex: Dictionary = {} # painted style: paint_far/mid/near/fore + tree pieces
+var painted := false # T swaps pixel backgrounds for the painted set
 
 
 func _ready() -> void:
@@ -61,6 +78,9 @@ func _ready() -> void:
 	var world: Dictionary = WorldArt.build()
 	for n in ["world_slope_right", "world_island_small"]:
 		world_tex[n] = ImageTexture.create_from_image(world[n])
+	var painted_art: Dictionary = ForestArt.build()
+	for n in painted_art:
+		paint_tex[n] = ImageTexture.create_from_image(painted_art[n])
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -82,6 +102,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		else:
 			s.toggle_lantern()
 		play("lantern")
+	elif e.is_action_pressed("jump"):
+		s.jump_pressed()
 	elif e.is_action_pressed("swing"):
 		play("swing")
 		var hit: bool = s.attack()
@@ -99,6 +121,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			status = "The light shields her. Put it out."
 		else:
 			status = ""
+	elif e.is_action_pressed("style_toggle"):
+		painted = not painted
+		status = "Painted style." if painted else "Pixel style."
 	elif e.is_action_pressed("save_game"):
 		status = "Saved." if s.save_to(SAVE_PATH) else "Save failed."
 	elif e.is_action_pressed("load_game"):
@@ -165,12 +190,21 @@ func _draw() -> void:
 	# Phase 2 depth: wide parallax scenes behind the play layer (2.5x to fill 640x360)
 	var biome := "sunken" if s.zone == 0 else "court"
 	for layer in [["far", 0.1], ["mid", 0.3], ["near", 0.6]]:
-		var key := "bg_%s_%s" % [biome, layer[0]]
-		if depth_tex.has(key):
+		var key: String = ("paint_%s" % layer[0]) if painted else ("bg_%s_%s" % [biome, layer[0]])
+		var src: Dictionary = paint_tex if painted else depth_tex
+		if src.has(key):
 			var lw := 640.0
 			var off: float = fposmod(s.player_x * float(layer[1]), lw)
-			draw_texture_rect(depth_tex[key], Rect2(-off, 0, lw, 360), false)
-			draw_texture_rect(depth_tex[key], Rect2(lw - off, 0, lw, 360), false)
+			# painted scenes carry their ground band at y 300: shift up to the floor.
+			var ly: float = painted_layer_y() if painted else 0.0
+			draw_texture_rect(src[key], Rect2(-off, ly, lw, 360), false)
+			draw_texture_rect(src[key], Rect2(lw - off, ly, lw, 360), false)
+	# Painted floor fill: covers scene bottom (300) to screen bottom (360),
+	# behind the foreground strip, so its gaps show moss instead of sky.
+	if painted:
+		draw_rect(painted_floor_rect(), ForestArt.MOSS_D.lerp(ForestArt.SKY_TOP, 0.25))
+	# The great tree is baked into paint_near (it scrolls with the scene):
+	# no second screen-fixed tree piece here, or two trees would overlap.
 	if depth_tex.has("fx_light_shaft"):
 		draw_texture_rect(depth_tex["fx_light_shaft"], Rect2(s.player_x - 40, 0, 80, GROUND_Y), false, Color(1, 1, 1, 0.5))
 	for i in range(40):
@@ -181,6 +215,10 @@ func _draw() -> void:
 		draw_texture_rect(world_tex["world_slope_right"], Rect2(32 * 16, GROUND_Y - 16, 16, 16), false)
 	if world_tex.has("world_island_small"):
 		draw_texture_rect(world_tex["world_island_small"], Rect2(28 * 16, GROUND_Y - 112, 32, 32), false)
+	# the walkable ledge in the safe room (matches GameState.PLATFORM)
+	if s.zone == int(GameState.PLATFORM.zone):
+		for px in range(int(GameState.PLATFORM.x1), int(GameState.PLATFORM.x2), 16):
+			draw_texture_rect(tile_tex, Rect2(px, GameState.PLATFORM.y, 16, 16), false)
 	# zone marker + exit
 	if s.zone < GameState.BOSS_ZONE:
 		draw_rect(Rect2(GameState.EXIT_X, GROUND_Y - 48, 6, 48), Color("3d5a80"))
@@ -197,11 +235,11 @@ func _draw() -> void:
 	keys.sort()
 	var tex: ImageTexture = hero_tex[keys[int(frame_t * 6.0) % keys.size()]]
 	var hero_tint := Color(1.6, 1.6, 1.6) if feel.flash_t > 0.0 else Color(1, 1, 1)
-	draw_texture_rect(tex, Rect2(s.player_x - 48, GROUND_Y - 96, 96, 96), false, hero_tint)
+	draw_texture_rect(tex, Rect2(s.player_x - 48, s.player_y - 96, 96, 96), false, hero_tint)
 	# slash arc while a swing is fresh
 	if swing_t > 0.0 and fx_tex.has("fx_slash_01"):
 		var sf: int = clampi(int((0.18 - swing_t) / 0.06), 0, 2)
-		draw_texture_rect(fx_tex["fx_slash_%02d" % (sf + 1)], Rect2(s.player_x + 20, GROUND_Y - 96, 72, 72), false)
+		draw_texture_rect(fx_tex["fx_slash_%02d" % (sf + 1)], Rect2(s.player_x + 20, s.player_y - 96, 72, 72), false)
 	# pooled particles: sparks and dust from the feel pool, drawn small
 	for p in feel.particles:
 		if not p.active:
@@ -215,21 +253,27 @@ func _draw() -> void:
 		var key := "fx_digit_%d" % clampi(d.value, 0, 9)
 		if fx_tex.has(key):
 			draw_texture_rect(fx_tex[key], Rect2(d.x, d.y, 15, 21), false)
-	# Phase 2 foreground strip: scrolls slightly faster than the play layer
+	# Phase 2 foreground strip: scrolls slightly faster than the play layer.
+	# Pixel strip keeps its exact draw form (test_fore_scale checks it is 1:1).
 	var fore := "bg_%s_fore" % biome
-	if depth_tex.has(fore):
+	if not painted and depth_tex.has(fore):
 		var foff: float = fposmod(s.player_x * 1.15, 640.0)
 		draw_texture_rect(depth_tex[fore], Rect2(-foff, GROUND_Y + 8, 640, 80), false)
 		draw_texture_rect(depth_tex[fore], Rect2(640 - foff, GROUND_Y + 8, 640, 80), false)
+	# Painted foreground: same 640x80 size, same 1.15 scroll, drawn 1:1 too.
+	if painted and paint_tex.has("paint_fore"):
+		var pfoff: float = fposmod(s.player_x * 1.15, 640.0)
+		draw_texture_rect(paint_tex["paint_fore"], Rect2(-pfoff, GROUND_Y + 8, 640, 80), false)
+		draw_texture_rect(paint_tex["paint_fore"], Rect2(640 - pfoff, GROUND_Y + 8, 640, 80), false)
 	# darkness, then the lantern light: the radius visibly changes
 	draw_rect(Rect2(0, 0, 640, GROUND_Y), Color(0, 0, 0.02, 0.72))
 	var r: float = s.light_radius()
-	draw_circle(Vector2(s.player_x, GROUND_Y - 48), r, Color(1.0, 0.85, 0.5, 0.16 if s.lantern_on else 0.06))
-	draw_arc(Vector2(s.player_x, GROUND_Y - 48), r, 0, TAU, 48, Color(1, 0.85, 0.5, 0.5), 1.5)
+	draw_circle(Vector2(s.player_x, s.player_y - 48), r, Color(1.0, 0.85, 0.5, 0.16 if s.lantern_on else 0.06))
+	draw_arc(Vector2(s.player_x, s.player_y - 48), r, 0, TAU, 48, Color(1, 0.85, 0.5, 0.5), 1.5)
 	# HUD
 	var f := ThemeDB.fallback_font
 	draw_string(f, Vector2(8, 20), "Zone: %s   HP: %d   Lantern: %s   Wisps hunting: %d" % [GameState.ZONES[s.zone], s.player_hp, "ON" if s.lantern_on else "OUT", s.aggro_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e0e1dd"))
-	draw_string(f, Vector2(8, 38), "Arrows move | L lantern | Space swing | F5 save | F9 load", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("778da9"))
+	draw_string(f, Vector2(8, 38), "Arrows move | W/Up jump | L lantern | Space swing | T style | F5/F9 save/load", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("778da9"))
 	if status != "":
 		draw_string(f, Vector2(8, 58), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffb703"))
 	if s.phase == "story":
