@@ -1,6 +1,6 @@
 # Ghost Pack Maker
 
-Generates two original pixel-art packs in Godot 4, without a GPU or network connection: **Tidepool Town** and **Mossbound Ruins**. The ruins pack includes terrain, decorations, a sword-wielding wanderer and three original enemies. Movement and attack frames are artwork only; add gameplay and collisions in your own project.
+Generates two original pixel-art packs in Godot 4, without a GPU or network connection: **Tidepool Town** and **Mossbound Ruins** (268 images). The ruins pack includes terrain with slopes, corners, caps, pillars, an arch and three floating islands, 9 decorations, twilight and sunlit biome palettes, 8 parallax background layers, a full wanderer animation set (run, jump, roll, combo attacks, wall moves, death) and three original enemies. Movement and attack frames are artwork only; add gameplay and collisions in your own project.
 
 ## Build the packs
 
@@ -36,9 +36,9 @@ godot --headless --path godot --script res://game/test_state.gd   # 16 rule test
 godot --path godot res://game/main.tscn                          # play (windowed)
 ```
 
-Controls: arrows move, L toggles the lantern, Space swings, F5 saves, F9 loads, R restarts after a win or death, any key dismisses the story screen.
+Controls: arrows move, L toggles the lantern, Space swings, F5 saves, F9 loads, F12 saves a screenshot to `docs/shots/`, R restarts after a win or death, any key dismisses the story screen. The slice has four code-made sounds (swing, lantern, hurt, win) generated at startup — no audio files needed.
 
-**Not built yet** (on purpose, next stages): jumping and platform collision (the slice is a flat walk), sound, enemy attack animations in play, more weapons, zones 4+, the other four stories, and a web export.
+**Not built yet** (on purpose, next stages): jumping and platform collision (the slice is a flat walk), enemy attack animations in play, more weapons, zones 4+, the other four stories, music, and a web export. See `GAP-LIST-FULL-GAME.md` for the full plan toward a complete game.
 
 ## Use a pack in Godot 4
 

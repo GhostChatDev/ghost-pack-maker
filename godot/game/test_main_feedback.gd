@@ -26,6 +26,25 @@ func _key(action: String) -> InputEventKey:
 
 var m: Node2D
 var ran := false
+var saved_backup: PackedByteArray = PackedByteArray()
+var had_save := false
+
+
+## The test writes to the real save path, so back the player's save up first
+## and put it back (or delete the test's file) when the test ends.
+func _backup_save(path: String) -> void:
+	had_save = FileAccess.file_exists(path)
+	if had_save:
+		saved_backup = FileAccess.get_file_as_bytes(path)
+
+
+func _restore_save(path: String) -> void:
+	if had_save:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_buffer(saved_backup)
+		f.close()
+	elif FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
 
 
 func _initialize() -> void:
@@ -38,6 +57,7 @@ func _process(_delta: float) -> bool:
 		return true
 	ran = true
 	m.s.dismiss_story()
+	_backup_save(m.SAVE_PATH)
 
 	# Finding 2: save at 2 HP, drop to... raise to 5 HP, load back to 2 HP.
 	m.s.player_hp = 2
@@ -66,6 +86,11 @@ func _process(_delta: float) -> bool:
 	check(m.s.phase == "win", "killing swing wins")
 	m._process(0.016)
 	check(m.players["win"].playing, "win chime plays after the killing swing")
+
+	_restore_save(m.SAVE_PATH)
+	check((not had_save and not FileAccess.file_exists(m.SAVE_PATH))
+		or (had_save and FileAccess.get_file_as_bytes(m.SAVE_PATH) == saved_backup),
+		"test leaves the player's save untouched")
 
 	print("MAIN FEEDBACK: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
