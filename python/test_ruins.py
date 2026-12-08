@@ -14,8 +14,14 @@ def main(path: str) -> None:
         "wanderer_hurt": 1,
         "wanderer_attack": 4,
     }
+    for enemy in ("sentry", "wisp", "bruiser"):
+        for action in ("idle", "run", "attack", "hurt"):
+            expected_counts[f"enemy_{enemy}_{action}"] = 1 if action == "hurt" else 4
+    one_shots = {"wanderer_jump", "wanderer_hurt", "wanderer_attack"}
+    one_shots.update(f"enemy_{enemy}_{action}" for enemy in ("sentry", "wisp", "bruiser") for action in ("attack", "hurt"))
     with ZipFile(path) as archive:
         names = set(archive.namelist())
+        assert {"atlas.png", "atlas.json", "animations.json", "README.txt", "LICENSE.txt"} <= names
         assert archive.testzip() is None, "corrupt zip"
         atlas = json.loads(archive.read("atlas.json"))
         animations = json.loads(archive.read("animations.json"))
@@ -27,7 +33,7 @@ def main(path: str) -> None:
             expected = [f"{group}_{i:02d}" for i in range(1, count + 1)]
             assert animation["frames"] == expected, f"incorrect frames for {group}"
             assert animation["fps"] > 0, f"invalid speed for {group}"
-            assert animation["loop"] == (group not in {"wanderer_jump", "wanderer_hurt", "wanderer_attack"})
+            assert animation["loop"] == (group not in one_shots), f"incorrect loop setting for {group}"
             for frame in expected:
                 assert frame in atlas["frames"], f"missing atlas frame {frame}"
                 assert f"singles/{frame}.png" in names, f"missing single image for {frame}"

@@ -1,1 +1,166 @@
-{}
+{
+  "enemy_bruiser_attack": {
+    "fps": 10,
+    "frames": [
+      "enemy_bruiser_attack_01",
+      "enemy_bruiser_attack_02",
+      "enemy_bruiser_attack_03",
+      "enemy_bruiser_attack_04"
+    ],
+    "loop": false
+  },
+  "enemy_bruiser_hurt": {
+    "fps": 1,
+    "frames": [
+      "enemy_bruiser_hurt_01"
+    ],
+    "loop": false
+  },
+  "enemy_bruiser_idle": {
+    "fps": 8,
+    "frames": [
+      "enemy_bruiser_idle_01",
+      "enemy_bruiser_idle_02",
+      "enemy_bruiser_idle_03",
+      "enemy_bruiser_idle_04"
+    ],
+    "loop": true
+  },
+  "enemy_bruiser_run": {
+    "fps": 8,
+    "frames": [
+      "enemy_bruiser_run_01",
+      "enemy_bruiser_run_02",
+      "enemy_bruiser_run_03",
+      "enemy_bruiser_run_04"
+    ],
+    "loop": true
+  },
+  "enemy_sentry_attack": {
+    "fps": 10,
+    "frames": [
+      "enemy_sentry_attack_01",
+      "enemy_sentry_attack_02",
+      "enemy_sentry_attack_03",
+      "enemy_sentry_attack_04"
+    ],
+    "loop": false
+  },
+  "enemy_sentry_hurt": {
+    "fps": 1,
+    "frames": [
+      "enemy_sentry_hurt_01"
+    ],
+    "loop": false
+  },
+  "enemy_sentry_idle": {
+    "fps": 8,
+    "frames": [
+      "enemy_sentry_idle_01",
+      "enemy_sentry_idle_02",
+      "enemy_sentry_idle_03",
+      "enemy_sentry_idle_04"
+    ],
+    "loop": true
+  },
+  "enemy_sentry_run": {
+    "fps": 8,
+    "frames": [
+      "enemy_sentry_run_01",
+      "enemy_sentry_run_02",
+      "enemy_sentry_run_03",
+      "enemy_sentry_run_04"
+    ],
+    "loop": true
+  },
+  "enemy_wisp_attack": {
+    "fps": 10,
+    "frames": [
+      "enemy_wisp_attack_01",
+      "enemy_wisp_attack_02",
+      "enemy_wisp_attack_03",
+      "enemy_wisp_attack_04"
+    ],
+    "loop": false
+  },
+  "enemy_wisp_hurt": {
+    "fps": 1,
+    "frames": [
+      "enemy_wisp_hurt_01"
+    ],
+    "loop": false
+  },
+  "enemy_wisp_idle": {
+    "fps": 8,
+    "frames": [
+      "enemy_wisp_idle_01",
+      "enemy_wisp_idle_02",
+      "enemy_wisp_idle_03",
+      "enemy_wisp_idle_04"
+    ],
+    "loop": true
+  },
+  "enemy_wisp_run": {
+    "fps": 8,
+    "frames": [
+      "enemy_wisp_run_01",
+      "enemy_wisp_run_02",
+      "enemy_wisp_run_03",
+      "enemy_wisp_run_04"
+    ],
+    "loop": true
+  },
+  "wanderer_attack": {
+    "fps": 10,
+    "frames": [
+      "wanderer_attack_01",
+      "wanderer_attack_02",
+      "wanderer_attack_03",
+      "wanderer_attack_04"
+    ],
+    "loop": false
+  },
+  "wanderer_fall": {
+    "fps": 1,
+    "frames": [
+      "wanderer_fall_01"
+    ],
+    "loop": true
+  },
+  "wanderer_hurt": {
+    "fps": 1,
+    "frames": [
+      "wanderer_hurt_01"
+    ],
+    "loop": false
+  },
+  "wanderer_idle": {
+    "fps": 6,
+    "frames": [
+      "wanderer_idle_01",
+      "wanderer_idle_02",
+      "wanderer_idle_03",
+      "wanderer_idle_04"
+    ],
+    "loop": true
+  },
+  "wanderer_jump": {
+    "fps": 1,
+    "frames": [
+      "wanderer_jump_01"
+    ],
+    "loop": false
+  },
+  "wanderer_run": {
+    "fps": 10,
+    "frames": [
+      "wanderer_run_01",
+      "wanderer_run_02",
+      "wanderer_run_03",
+      "wanderer_run_04",
+      "wanderer_run_05",
+      "wanderer_run_06"
+    ],
+    "loop": true
+  }
+}
