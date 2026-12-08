@@ -4,6 +4,7 @@ extends SceneTree
 const Art = preload("res://tools/art.gd")
 const RuinsArt = preload("res://tools/ruins_art.gd")
 const HeroArt = preload("res://tools/hero_art.gd")
+const EnemyArt = preload("res://tools/enemy_art.gd")
 const Draw = preload("res://tools/draw.gd")
 
 const PAD := 2
@@ -12,6 +13,9 @@ const MAX_SIDE := 4096
 const SAFE := "^[a-z0-9_.-]+$"
 const FPS := {"crab_walk": 8, "coin_spin": 10, "wanderer_idle": 6, "wanderer_run": 10,
 	"wanderer_jump": 1, "wanderer_fall": 1, "wanderer_hurt": 1, "wanderer_attack": 10}
+const ONE_SHOT_ANIMATIONS := ["wanderer_jump", "wanderer_hurt", "wanderer_attack",
+	"enemy_sentry_attack", "enemy_sentry_hurt", "enemy_wisp_attack", "enemy_wisp_hurt",
+	"enemy_bruiser_attack", "enemy_bruiser_hurt"]
 const PACK_VERSION := "1.0.0"
 
 var pack_name := "Tidepool Town"
@@ -37,6 +41,7 @@ func _init() -> void:
 	var art: Dictionary = RuinsArt.build() if is_ruins else Art.build()
 	if is_ruins:
 		art.merge(HeroArt.build())
+		art.merge(EnemyArt.build())
 	var names: Array = art.keys()
 	names.sort()
 	var qa: Dictionary = _run_qa(art, names)
@@ -241,10 +246,13 @@ func _animations(names: Array) -> Dictionary:
 		if m == null:
 			continue
 		var g: String = m.get_string(1)
-		if not FPS.has(g):
+		var fps: int = FPS.get(g, 0)
+		if g.begins_with("enemy_"):
+			fps = 1 if g.ends_with("_hurt") else (10 if g.ends_with("_attack") else 8)
+		if fps == 0:
 			continue
 		if not anims.has(g):
-			anims[g] = {"fps": FPS[g], "loop": g not in ["wanderer_jump", "wanderer_hurt", "wanderer_attack"], "frames": []}
+			anims[g] = {"fps": fps, "loop": g not in ONE_SHOT_ANIMATIONS, "frames": []}
 		anims[g].frames.append(n)
 	return anims
 
@@ -304,6 +312,6 @@ func _license() -> String:
 func _readme(names: Array, _packed: Dictionary) -> String:
 	var usage := "Use animations.json for frame names and speeds (crab_walk 8 fps, coin_spin 10 fps)."
 	if is_ruins:
-		usage = "Place ground_left, ground_middle and ground_right side by side; repeat the middle to extend a ledge. Use the platform pieces the same way. Stack pillar pieces and add decorations on a separate layer. Set up collision shapes yourself. Use animations.json for wanderer idle, run, jump, fall, hurt and katana attack frame names and speeds. Jump, fall and hurt each have one pose; attack has four frames."
+		usage = "Place ground_left, ground_middle and ground_right side by side; repeat the middle to extend a ledge. Use the platform pieces the same way. Stack pillar pieces and add decorations on a separate layer. Set up collision shapes yourself. Use animations.json for the wanderer and the sentry, wisp and bruiser enemies. Enemy idle, run and attack have four frames each; hurt has one pose. Fight animations are art only; add combat and collisions in your game."
 	var sizes := "16x16 px terrain and 32x32 px character frames" if is_ruins else "16x16 px"
 	return "%s v%s\n\n%d images, %s, one atlas (atlas.png + atlas.json).\n\nSetup in 3 steps (Godot 4):\n1. Copy this folder into your project.\n2. For sharp pixels, open Project > Project Settings > Rendering > Textures and set Canvas Textures > Default Texture Filter to Nearest. (Or select one node and set CanvasItem > Texture > Filter to Nearest.)\n3. %s\n\nFolder singles/ has every image on its own. The atlas JSON includes trimmed frame positions and original sizes.\n" % [pack_name, PACK_VERSION, names.size(), sizes, usage]
