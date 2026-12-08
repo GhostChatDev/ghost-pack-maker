@@ -34,6 +34,9 @@ func _init() -> void:
 		f.close()
 		check(not src.contains("paint_tree_big"), "no second screen-fixed tree in main.gd")
 		check(src.contains("draw_rect(painted_floor_rect()"), "main.gd draws the painted floor fill")
+		# T toggle goes through the input map (no raw key reads) and flips the style.
+		check(src.contains("is_action_pressed(\"style_toggle\")"), "style toggle uses the input map action")
+		check(src.contains("painted = not painted"), "style toggle flips the painted flag")
 	# Floor fill: from the painted scene bottom down to the screen bottom,
 	# so the old 328-360 sky gap (and the holes between bushes) cannot come back.
 	var fr: Rect2 = Main.painted_floor_rect()

@@ -67,8 +67,10 @@ public static class MossboundImporter
             {
                 name = entry.Key,
                 rect = new Rect(fx, atlasH - fy - fh, fw, fh),
-                alignment = (int)SpriteAlignment.Center,
-                pivot = new Vector2(0.5f, 0.5f),
+                // Bottom-centre pivot: platformer sprites stand on the ground,
+                // so the origin sits at the feet, not the middle of the frame.
+                alignment = (int)SpriteAlignment.BottomCenter,
+                pivot = new Vector2(0.5f, 0f),
             };
             metas.Add(m);
         }
