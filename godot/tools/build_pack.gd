@@ -95,7 +95,8 @@ func _init() -> void:
 		for n in layer_names:
 			(art[n] as Image).save_png(out_dir + "/pack/layers/%s.png" % n)
 			var factor := 1.15 if String(n).ends_with("_fore") else (0.1 if String(n).ends_with("_far") else (0.3 if String(n).ends_with("_mid") else 0.6))
-			layers[n] = {"file": "layers/%s.png" % n, "parallax": factor}
+			layers[n] = {"file": "layers/%s.png" % n, "parallax": factor,
+				"width": (art[n] as Image).get_width(), "height": (art[n] as Image).get_height()}
 		_write_json(out_dir + "/pack/layers.json", layers)
 	var packed: Dictionary = _pack(art, sprite_names)
 	var atlas: Image = packed.image
