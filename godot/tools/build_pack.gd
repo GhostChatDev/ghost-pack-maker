@@ -324,6 +324,22 @@ func _write_text(path: String, text: String) -> void:
 
 
 func _write_preview(path: String, art: Dictionary, names: Array) -> void:
+	# Background scenes are not sprites: they ship as layers, so the preview
+	# grid sizes its cells from the sprites only (else a 640px layer makes a
+	# 247-megapixel sheet that nothing can open).
+	# Wide overlays (the 240px light shaft) also stay out of the grid: one big
+	# image would size every cell to 968px and make a 247-megapixel sheet.
+	# They still ship in the atlas, the zip and singles/.
+	var sprite_names: Array = []
+	for n in names:
+		if String(n).begins_with("bg_"):
+			continue
+		var im: Image = art[n]
+		if maxi(im.get_width(), im.get_height()) > 64:
+			continue
+		sprite_names.append(n)
+	if sprite_names.size() > 0:
+		names = sprite_names
 	var scale := 4
 	var cols := 6
 	var rows: int = int(ceil(names.size() / float(cols)))
