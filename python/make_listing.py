@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
-import matplotlib
 
 BG = "#12353b"
 SAND = "#f4efe4"
@@ -19,7 +18,22 @@ TEAL = "#1d6f6a"
 
 def font(size: int, bold: bool = False):
     name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
-    return ImageFont.truetype(matplotlib.get_data_path() + "/fonts/ttf/" + name, size)
+    # No matplotlib needed: try the system font paths, then matplotlib's copy
+    # if it happens to be installed, then Pillow's built-in font.
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/" + name,
+        "/usr/share/fonts/dejavu/" + name,
+        "/usr/share/fonts/TTF/" + name,
+    ]
+    try:
+        import matplotlib
+        candidates.append(matplotlib.get_data_path() + "/fonts/ttf/" + name)
+    except ImportError:
+        pass
+    for p in candidates:
+        if Path(p).exists():
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default(size)
 
 
 def sprite(singles: Path, name: str, zoom: int) -> Image.Image:
