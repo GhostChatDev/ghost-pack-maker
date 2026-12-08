@@ -34,8 +34,13 @@ C = {
 
 
 def rgb(h):
+    """sRGB hex -> Blender linear colour (nodes work in linear light)."""
     h = h.lstrip("#")
-    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    out = []
+    for i in (0, 2, 4):
+        c = int(h[i:i + 2], 16) / 255
+        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    return tuple(out)
 
 
 def toon_mat(name, lit, dark):
