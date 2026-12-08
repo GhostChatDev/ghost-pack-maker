@@ -111,6 +111,10 @@ def part(kind, name, loc, scale, mat, rot=(0, 0, 0), **kw):
     elif kind == "cone":
         bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=1, radius2=0.35,
                                         depth=1, location=loc)
+    elif kind == "torus":
+        bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=0.26,
+                                         major_segments=32, minor_segments=12,
+                                         location=loc)
     o = bpy.context.object
     o.name = name
     o.scale = scale
@@ -160,18 +164,20 @@ P("cyl", "fold_b", (-0.18, 0.15, 0.48), (0.022, 0.01, 0.26), "fold",
   rot=(0, math.radians(12), 0), bone="cloak")
 # --- head INSIDE the hood: smooth opening (no rim bumps), face yawed 35 deg
 # toward the viewer so BOTH big eyes read from the side camera. --------------
-P("sphere", "hood", (-0.05, 0, 0.82), (0.17, 0.16, 0.17), "hood", bone="head")
+P("sphere", "hood", (-0.02, 0.03, 0.82), (0.19, 0.16, 0.17), "hood", bone="head")
 P("cone", "hoodtip", (-0.17, 0, 0.93), (0.075, 0.07, 0.17), "hood",
   rot=(0, math.radians(-115), 0), bone="head")
-P("sphere", "face", (0.10, -0.015, 0.80), (0.105, 0.10, 0.11), "skin", bone="head")
-P("sphere", "fringe", (0.15, -0.04, 0.885), (0.10, 0.095, 0.04), "hair",
-  rot=(0, 0, math.radians(-35)), bone="head")
-P("sphere", "tuft", (0.21, -0.08, 0.868), (0.03, 0.028, 0.03), "hair", bone="head")
+# the hood opening: a round rim facing the camera, the face sits INSIDE it
+P("torus", "hoodrim", (0.075, -0.05, 0.80), (0.105, 0.105, 0.105), "cloak",
+  rot=(math.pi / 2, 0, 0), bone="head")
+P("sphere", "face", (0.075, -0.04, 0.80), (0.10, 0.07, 0.105), "skin", bone="head")
+P("sphere", "fringe", (0.075, -0.075, 0.892), (0.105, 0.05, 0.042), "hair",
+  rot=(0, math.radians(-8), 0), bone="head")
 EYES = []
-# yawed face: near eye left on screen, far eye right — both fully visible.
-for s, (ex, ey) in (("f", (0.145, -0.092)), ("b", (0.203, -0.030))):
+# face toward the viewer: two big eyes side by side, both fully visible.
+for s, (ex, ey) in (("f", (0.04, -0.095)), ("b", (0.11, -0.095))):
     EYES.append(P("sphere", f"eye_{s}", (ex, ey, 0.81),
-                  (0.040, 0.038, 0.040), "eye", bone="head"))
+                  (0.036, 0.030, 0.040), "eye", bone="head"))
     # highlight sits INSIDE the eye silhouette (x,z) but fully in FRONT of
     # it along the camera axis (-Y), so the whole white disc is visible.
     dot = P("sphere", f"eyedot_{s}", (ex + 0.005, ey - 0.036, 0.822),
@@ -181,13 +187,13 @@ for s, (ex, ey) in (("f", (0.145, -0.092)), ("b", (0.203, -0.030))):
 # frames; on the blink frame they show while the white dots hide, so the
 # closed lid ADDS dark pixels instead of removing them.
 LIDS = []
-for s, (ex, ey) in (("f", (0.145, -0.092)), ("b", (0.203, -0.030))):
+for s, (ex, ey) in (("f", (0.04, -0.095)), ("b", (0.11, -0.095))):
     lid = P("sphere", f"lid_{s}", (ex + 0.01, ey - 0.045, 0.81),
             (0.062, 0.02, 0.018), "eye", bone="head")
     lid.hide_render = True
     LIDS.append(lid)
-P("sphere", "smile", (0.175, -0.068, 0.755), (0.010, 0.026, 0.010), "eye",
-  rot=(0, 0, math.radians(-35)), bone="head")
+P("sphere", "smile", (0.075, -0.105, 0.748), (0.030, 0.012, 0.009), "eye",
+  bone="head")
 # --- arms + gloves -----------------------------------------------------------
 # Staff arm is the FAR arm (y +0.13): shaft and lantern pass behind the face.
 P("sphere", "sleeve_f", (0.14, 0.13, 0.51), (0.12, 0.045, 0.048), "cloak", bone="arm_f")
