@@ -1,6 +1,6 @@
 Mossbound Ruins v1.0.0
 
-203 images, 16x16 px terrain and 32x32 px character frames, one atlas (atlas.png + atlas.json).
+268 images, 16x16 px terrain and 32x32 px character frames, one atlas (atlas.png + atlas.json).
 
 Setup in 3 steps (Godot 4):
 1. Copy this folder into your project.
