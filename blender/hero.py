@@ -211,13 +211,13 @@ def pose(angles, bob=0.0):
 def idle_pose(i, n=6):
     t = 2 * math.pi * i / n
     return ({
-        "head": 2 * math.sin(t),
-        "cloak": 2.5 * math.sin(t + 0.7),
-        "arm_b": 3 * math.sin(t + 0.5),
-        "arm_f": 1 * math.sin(t + 0.2),
-        "staff": 1.2 * math.sin(t + 0.3),
-        "lantern": 4 * math.sin(t + 1.2),
-    }, 0.008 * math.sin(t))
+        "head": 3 * math.sin(t),
+        "cloak": 4 * math.sin(t + 0.7),
+        "arm_b": 5 * math.sin(t + 0.5),
+        "arm_f": 2 * math.sin(t + 0.2),
+        "staff": 2 * math.sin(t + 0.3),
+        "lantern": 8 * math.sin(t + 1.2),
+    }, 0.014 * math.sin(t))  # bob ~1px at 64px tall, so idle visibly breathes
 
 
 def run_pose(i, n=8):
@@ -233,6 +233,18 @@ def run_pose(i, n=8):
         "staff": 3 + 4 * math.sin(t + 0.4),
         "lantern": 10 * math.sin(t + 1.3),
     }, 0.02 * abs(math.sin(t)))
+
+
+def run_pose_grounded(i, n=8):
+    """Run cycle with the low foot kept above the planted idle ground line:
+    near the airborne apex the leg swing shortens 20%, so the shared 64px
+    trim box anchors idle and run on the same pixel row."""
+    angles, bob = run_pose(i, n)
+    t = 2 * math.pi * i / n
+    if abs(math.sin(t)) > 0.9:
+        angles["leg_f"] *= 0.8
+        angles["leg_b"] *= 0.8
+    return angles, bob
 
 
 # --- camera, outlines, Cycles CPU, transparent film -------------------------
@@ -266,12 +278,12 @@ ls = fs.linesets[0] if fs.linesets else fs.linesets.new("outline")
 if ls.linestyle is None:  # Blender 5.x starts with no line style attached
     ls.linestyle = bpy.data.linestyles.new("outline")
 ls.linestyle.color = rgb(C["outline"])
-ls.linestyle.thickness = 5.0
+ls.linestyle.thickness = 7.0  # ~1px after the ~7x downscale to 64px tall
 ls.select_silhouette = True
 ls.select_border = True
 ls.select_crease = False
 
-ANIMS = {"idle": (6, idle_pose), "run": (8, run_pose)}
+ANIMS = {"idle": (6, idle_pose), "run": (8, run_pose_grounded)}
 for anim, (n, fn) in ANIMS.items():
     for i in range(n):
         angles, bob = fn(i, n)

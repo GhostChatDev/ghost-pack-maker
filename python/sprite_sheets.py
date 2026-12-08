@@ -2,8 +2,9 @@
 
 Usage: python3 python/sprite_sheets.py out-blender
 Reads out-blender/raw/<anim>_##.png (512px, transparent), trims each animation
-to one shared box, scales the character to exactly 64px tall (nearest
-neighbour), snaps every pixel to the fixed 24-colour pack palette, writes
+to ONE shared box across all animations (same scale and ground anchor in
+idle and run), scales the character to 64px tall (area downscale keeps the
+outline connected), snaps every pixel to the fixed 24-colour pack palette, writes
 horizontal strips, a checkerboard preview and QA-checked metadata.
 """
 import json
@@ -34,27 +35,39 @@ def snap(px):
     return best
 
 
-def load_anim(name, n):
+def read_raw(name, n):
     imgs = []
     for i in range(n):
         p = os.path.join(RAW, f"{name}_{i:02d}.png")
         assert os.path.exists(p), f"missing raw frame {p}"
         imgs.append(Image.open(p).convert("RGBA"))
-    # One shared trim box so proportions never jump between frames.
+    return imgs
+
+
+def shared_box(anims):
+    """ONE trim box across every animation: idle and run keep the same scale,
+    the same ground line and the same character centre in their cells."""
     box = None
-    for im in imgs:
-        a = im.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
-        bb = a.getbbox()
-        assert bb, "a frame rendered empty"
-        box = bb if box is None else (min(box[0], bb[0]), min(box[1], bb[1]),
-                                      max(box[2], bb[2]), max(box[3], bb[3]))
+    for imgs in anims.values():
+        for im in imgs:
+            a = im.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+            bb = a.getbbox()
+            assert bb, "a frame rendered empty"
+            box = bb if box is None else (min(box[0], bb[0]), min(box[1], bb[1]),
+                                          max(box[2], bb[2]), max(box[3], bb[3]))
+    return box
+
+
+def load_anim(imgs, box):
     w, h = box[2] - box[0], box[3] - box[1]
     scale = HERO_H / h
     cw = max(1, round(w * scale)) + 4  # 2px breathing room each side
     frames = []
     for im in imgs:
         crop = im.crop(box)
-        small = crop.resize((max(1, round(w * scale)), HERO_H), Image.NEAREST)
+        # BOX averages source pixels, so the ~1px outline survives the ~7x
+        # downscale instead of being sampled away like NEAREST did.
+        small = crop.resize((max(1, round(w * scale)), HERO_H), Image.BOX)
         cell = Image.new("RGBA", (cw, HERO_H), (0, 0, 0, 0))
         cell.paste(small, ((cw - small.width) // 2, 0))
         out = Image.new("RGBA", cell.size, (0, 0, 0, 0))
@@ -82,8 +95,10 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     sheets, meta = {}, {}
     used = set()
+    raw = {name: read_raw(name, n) for name, n in ANIMS.items()}
+    box = shared_box(raw)
     for name, n in ANIMS.items():
-        frames = load_anim(name, n)
+        frames = load_anim(raw[name], box)
         cw = frames[0].width
         assert all(f.size == (cw, HERO_H) for f in frames)
         strip = Image.new("RGBA", (cw * n, HERO_H), (0, 0, 0, 0))
