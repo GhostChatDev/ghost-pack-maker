@@ -9,6 +9,7 @@ const HeroMotion = preload("res://tools/hero_motion.gd")
 const VfxArt = preload("res://tools/vfx_art.gd")
 const DepthArt = preload("res://tools/depth_art.gd")
 const WorldArt = preload("res://tools/world_art.gd")
+const ForestArt = preload("res://tools/forest_art.gd")
 const Draw = preload("res://tools/draw.gd")
 
 const PAD := 2
@@ -98,6 +99,20 @@ func _init() -> void:
 			layers[n] = {"file": "layers/%s.png" % n, "parallax": factor,
 				"width": (art[n] as Image).get_width(), "height": (art[n] as Image).get_height()}
 		_write_json(out_dir + "/pack/layers.json", layers)
+		# Phase 5: the painted style ships beside the pixel one. Layers and tree
+		# pieces go to layers/painted/ + painted.json; the atlas is untouched.
+		var painted: Dictionary = ForestArt.build()
+		DirAccess.make_dir_recursive_absolute(out_dir + "/pack/layers/painted")
+		var painted_json := {}
+		var factors: Dictionary = ForestArt.factors()
+		for pn in painted:
+			var pim: Image = painted[pn]
+			var rel := "layers/painted/%s.png" % pn
+			pim.save_png(out_dir + "/pack/" + rel)
+			painted_json[pn] = {"file": rel, "width": pim.get_width(), "height": pim.get_height(),
+				"parallax": factors.get(pn, null)}
+		_write_json(out_dir + "/pack/painted.json", painted_json)
+		print("PAINTED: %d images (4 layers + %d pieces)" % [painted.size(), painted.size() - 4])
 	var packed: Dictionary = _pack(art, sprite_names)
 	var atlas: Image = packed.image
 	atlas.save_png(out_dir + "/pack/atlas.png")
@@ -395,6 +410,6 @@ func _license() -> String:
 func _readme(names: Array, _packed: Dictionary) -> String:
 	var usage := "Use animations.json for frame names and speeds (crab_walk 8 fps, coin_spin 10 fps)."
 	if is_ruins:
-		usage = "Backgrounds: layers/ holds wide parallax scenes (640x360) plus foreground strips; layers.json gives each layer's scroll factor (far 0.1, mid 0.3, near 0.6, foreground 1.15). Draw them behind the play layer, repeating horizontally. Place ground_left, ground_middle and ground_right side by side; repeat the middle to extend a ledge. Use the platform pieces the same way. Stack pillar pieces and add decorations on a separate layer. Set up collision shapes yourself. Use animations.json for the wanderer and the sentry, wisp and bruiser enemies. Enemy idle, run and attack have four frames each; hurt has one pose. Fight animations are art only; add combat and collisions in your game."
+		usage = "Backgrounds: layers/ holds wide parallax scenes (640x360) plus foreground strips; layers.json gives each layer's scroll factor (far 0.1, mid 0.3, near 0.6, foreground 1.15). Draw them behind the play layer, repeating horizontally. Place ground_left, ground_middle and ground_right side by side; repeat the middle to extend a ledge. Use the platform pieces the same way. Stack pillar pieces and add decorations on a separate layer. Set up collision shapes yourself. Use animations.json for the wanderer and the sentry, wisp and bruiser enemies. Enemy idle, run and attack have four frames each; hurt has one pose. Fight animations are art only; add combat and collisions in your game. Two art styles ship: the pixel set above, and a soft painted set in layers/painted/ with painted.json (same parallax factors: far 0.1, mid 0.3, near 0.6, foreground 1.15) plus tree, bush, root and glow pieces. Mix them or pick one style."
 	var sizes := "16x16 px terrain and 32x32 px character frames" if is_ruins else "16x16 px"
 	return "%s v%s\n\n%d images, %s, one atlas (atlas.png + atlas.json).\n\nSetup in 3 steps (Godot 4):\n1. Copy this folder into your project.\n2. For sharp pixels, open Project > Project Settings > Rendering > Textures and set Canvas Textures > Default Texture Filter to Nearest. (Or select one node and set CanvasItem > Texture > Filter to Nearest.)\n3. %s\n\nFolder singles/ has every image on its own. The atlas JSON includes trimmed frame positions and original sizes.\n" % [pack_name, PACK_VERSION, names.size(), sizes, usage]
