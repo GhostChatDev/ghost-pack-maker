@@ -7,6 +7,8 @@ const HeroArt = preload("res://tools/hero_art.gd")
 const EnemyArt = preload("res://tools/enemy_art.gd")
 const RuinsArt = preload("res://tools/ruins_art.gd")
 const Sfx = preload("res://game/audio.gd")
+const Feel = preload("res://game/feel.gd")
+const VfxArt = preload("res://tools/vfx_art.gd")
 
 const SAVE_PATH := "user://lantern_debt.save"
 const GROUND_Y := 240.0
@@ -22,6 +24,11 @@ var status := ""
 var players: Dictionary = {} # STEP 7: name -> AudioStreamPlayer, code-made sounds
 var last_hp := 0
 var shot_n := 0
+var feel: RefCounted
+var fx_tex: Dictionary = {} # slash/spark/dust frames + fx_digit_0..9
+var feel_frame := 0
+var feel_acc := 0.0
+var swing_t := 0.0 # seconds left showing the slash arc
 
 
 func _ready() -> void:
@@ -39,6 +46,10 @@ func _ready() -> void:
 	var enemies: Dictionary = EnemyArt.build()
 	wisp_tex = ImageTexture.create_from_image(enemies["enemy_wisp_idle_01"])
 	tile_tex = ImageTexture.create_from_image(RuinsArt.build()["ground_middle"])
+	feel = Feel.new()
+	var vfx: Dictionary = VfxArt.build()
+	for n in vfx:
+		fx_tex[n] = ImageTexture.create_from_image(vfx[n])
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -63,8 +74,12 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("swing"):
 		play("swing")
 		var hit: bool = s.attack()
+		swing_t = 0.18
 		if hit:
 			status = "The swing lands in the dark."
+			feel.hit(0.8, true)
+			feel.burst(s.player_x + 60.0, GROUND_Y - 60.0, 10, "spark")
+			feel.digit(s.player_x + 60.0, GROUND_Y - 90.0, 1)
 		elif s.swing_blocked_reason() == "shielded":
 			status = "The light shields her. Put it out."
 		else:
@@ -100,19 +115,35 @@ func save_screenshot() -> void:
 
 func _process(dt: float) -> void:
 	frame_t += dt
-	if s.phase == "play":
-		var dir := Input.get_axis("move_left", "move_right")
-		s.move(dir, dt)
-		s.step(dt)
-		if s.player_hp < last_hp:
-			play("hurt")
-		last_hp = s.player_hp
-		if s.phase == "win":
-			play("win")
+	# Phase 1 feel runs on a fixed step with an accumulator (max 5 catch-up steps).
+	feel_acc = minf(feel_acc + dt, Feel.STEP * 5.0)
+	while feel_acc >= Feel.STEP:
+		feel_acc -= Feel.STEP
+		feel_frame += 1
+		swing_t = maxf(0.0, swing_t - Feel.STEP)
+		var world_moves: bool = feel.step(Feel.STEP)
+		if s.phase == "play" and world_moves:
+			var dir := Input.get_axis("move_left", "move_right")
+			s.move(dir, Feel.STEP)
+			s.step(Feel.STEP)
+			if s.player_hp < last_hp:
+				play("hurt")
+				feel.hit(0.6, false)
+				feel.burst(s.player_x, GROUND_Y - 60.0, 6, "spark")
+				feel.digit(s.player_x, GROUND_Y - 100.0, last_hp - s.player_hp)
+			last_hp = s.player_hp
+			if s.phase == "win":
+				play("win")
+			if s.phase == "dead":
+				feel.hit(1.0, true)
+				feel.burst(s.player_x, GROUND_Y - 60.0, 14, "dust")
 	queue_redraw()
 
 
 func _draw() -> void:
+	# camera shake from one trauma value (offset = max * trauma^2), drawn as a shift
+	var shake: Vector2 = feel.shake_offset(feel_frame)
+	draw_set_transform(shake, 0.0, Vector2.ONE)
 	# sky + ground
 	var sky := Color("101828") if s.zone != 0 else Color("1a2436")
 	draw_rect(Rect2(0, 0, 640, 360), sky)
@@ -133,7 +164,25 @@ func _draw() -> void:
 	var keys: Array = hero_tex.keys()
 	keys.sort()
 	var tex: ImageTexture = hero_tex[keys[int(frame_t * 6.0) % keys.size()]]
-	draw_texture_rect(tex, Rect2(s.player_x - 48, GROUND_Y - 96, 96, 96), false)
+	var hero_tint := Color(1.6, 1.6, 1.6) if feel.flash_t > 0.0 else Color(1, 1, 1)
+	draw_texture_rect(tex, Rect2(s.player_x - 48, GROUND_Y - 96, 96, 96), false, hero_tint)
+	# slash arc while a swing is fresh
+	if swing_t > 0.0 and fx_tex.has("fx_slash_01"):
+		var sf: int = clampi(int((0.18 - swing_t) / 0.06), 0, 2)
+		draw_texture_rect(fx_tex["fx_slash_%02d" % (sf + 1)], Rect2(s.player_x + 20, GROUND_Y - 96, 72, 72), false)
+	# pooled particles: sparks and dust from the feel pool, drawn small
+	for p in feel.particles:
+		if not p.active:
+			continue
+		var pc := Color("ffd166") if p.kind == "spark" else Color("9babad")
+		draw_rect(Rect2(p.x, p.y, 3, 3), pc)
+	# pooled damage digits, pixel font from the VFX art
+	for d in feel.digits:
+		if not d.active:
+			continue
+		var key := "fx_digit_%d" % clampi(d.value, 0, 9)
+		if fx_tex.has(key):
+			draw_texture_rect(fx_tex[key], Rect2(d.x, d.y, 15, 21), false)
 	# darkness, then the lantern light: the radius visibly changes
 	draw_rect(Rect2(0, 0, 640, GROUND_Y), Color(0, 0, 0.02, 0.72))
 	var r: float = s.light_radius()
