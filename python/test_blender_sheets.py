@@ -91,6 +91,17 @@ check(spread <= 1, "idle and run stand on the same ground line")
 prev = Image.open(os.path.join(OUT, "preview_hero.png"))
 check(prev.width >= 1000 and prev.height >= 600, "large preview exists")
 
+# The idle blink must be visible: frame 4's closed lid removes eye pixels
+# from the head region (top third of the cell), not just sub-pixel noise.
+a, im = SHEETS["idle"]
+head_dark = []
+for i in range(a["frames"]):
+    f = im.crop((i * a["frame_w"], 0, (i + 1) * a["frame_w"], 32))
+    head_dark.append(sum(1 for p in px(f) if p[3] and p[:3] == OUTLINE))
+others = sum(v for i, v in enumerate(head_dark) if i != 4) / (a["frames"] - 1)
+check(head_dark[4] <= others - 12,
+      f"idle frame 4 blink closes the eyes ({head_dark[4]} vs ~{others:.0f} dark px)")
+
 if FAILS:
     print(f"{len(FAILS)} CHECK(S) FAILED")
     sys.exit(1)
