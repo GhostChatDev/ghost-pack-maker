@@ -324,15 +324,6 @@ func _write_text(path: String, text: String) -> void:
 
 
 func _write_preview(path: String, art: Dictionary, names: Array) -> void:
-	# Background scenes are not sprites: they ship as layers, so the preview
-	# grid sizes its cells from the sprites only (else a 640px layer makes a
-	# 247-megapixel sheet that nothing can open).
-	var sprite_names: Array = []
-	for n in names:
-		if not String(n).begins_with("bg_"):
-			sprite_names.append(n)
-	if sprite_names.size() > 0:
-		names = sprite_names
 	var scale := 4
 	var cols := 6
 	var rows: int = int(ceil(names.size() / float(cols)))
