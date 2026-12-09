@@ -1,0 +1,47 @@
+name: Blender sprites
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: blender-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  sprites:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Install Blender (bpy module) and Pillow
+        run: python -m pip install bpy==4.2.0 pillow
+      # The brief: hero ONLY, then stop and wait for the owner's OK.
+      # Enemy work starts in a later change, after that OK.
+      - name: Render hero with Cycles on CPU (idle 6, run 8)
+        run: python blender/hero.py out-blender
+      - name: Control render, frame 4 with open eyes (blink proof)
+        run: QA_NO_BLINK=1 python blender/hero.py out-blender-open && cp out-blender-open/raw/idle_04.png out-blender/raw/idle_04_open.png
+      - name: Pixel sheets, 24-colour palette, preview
+        run: python python/sprite_sheets.py out-blender
+      - name: Check sheets (96px, frame counts, palette, transparency)
+        run: python python/test_blender_sheets.py out-blender
+      - name: Check 64px hero sheets (the brief's game size)
+        run: python python/test_hero64.py out-blender
+      - name: Check run stride (forward reach survives grounding)
+        run: python python/test_hero_stride.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mossbound-hero
+          if-no-files-found: error
+          path: |
+            out-blender/hero_idle.png
+            out-blender/hero_run.png
+            out-blender/hero_idle_64.png
+            out-blender/hero_run_64.png
+            out-blender/preview_hero.png
+            out-blender/sheets.json

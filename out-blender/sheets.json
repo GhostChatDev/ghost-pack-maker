@@ -1,0 +1,67 @@
+{
+ "character": "lantern keeper (original)",
+ "height_px": 96,
+ "palette": [
+  "#221A17",
+  "#B85828",
+  "#8E3F1C",
+  "#D97B3F",
+  "#F4C39A",
+  "#D19A6E",
+  "#5C3A24",
+  "#8C5B3C",
+  "#5F3D28",
+  "#3A3A44",
+  "#FFDF80",
+  "#FFF3B0",
+  "#FFA93A",
+  "#4A3A2E",
+  "#A6A492",
+  "#757566",
+  "#6E7E3D",
+  "#6A6340",
+  "#C93038",
+  "#F5E6B8",
+  "#FFFFFF",
+  "#14100E",
+  "#5A5A52",
+  "#C9A876"
+ ],
+ "colours_used": 22,
+ "animations": {
+  "idle": {
+   "frames": 6,
+   "frame_w": 79,
+   "frame_h": 96,
+   "file": "hero_idle.png",
+   "loop": true,
+   "fps": 8
+  },
+  "run": {
+   "frames": 8,
+   "frame_w": 79,
+   "frame_h": 96,
+   "file": "hero_run.png",
+   "loop": true,
+   "fps": 12
+  }
+ },
+ "animations_64": {
+  "idle": {
+   "frames": 6,
+   "frame_w": 54,
+   "frame_h": 64,
+   "file": "hero_idle_64.png",
+   "loop": true,
+   "fps": 8
+  },
+  "run": {
+   "frames": 8,
+   "frame_w": 54,
+   "frame_h": 64,
+   "file": "hero_run_64.png",
+   "loop": true,
+   "fps": 12
+  }
+ }
+}
