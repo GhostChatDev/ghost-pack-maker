@@ -7,6 +7,8 @@ The PDF is a build artifact only: it is never committed.
 """
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 from PIL import Image
@@ -16,10 +18,29 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Image as
                                 RImage, PageBreak, Table, TableStyle)
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "out-blender"
+OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "out-blender")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TMP = tempfile.mkdtemp(prefix="heropdf_")
 META = json.load(open(os.path.join(OUT, "sheets.json")))
 st = getSampleStyleSheet()
+
+
+def qa(cmd, env=None):
+    """Run a QA script on THESE renders; any failure stops the PDF build."""
+    e = dict(os.environ)
+    e.update(env or {})
+    subprocess.run([sys.executable, *cmd], cwd=ROOT, env=e, check=True)
+
+
+# The PDF claims the checks passed for these exact renders, so run them HERE
+# (not only in another workflow): cheap checks first, then the blink control
+# render (same pose, open eyes) and the full sheet QA that compares them.
+qa(["python/test_hero64.py", OUT])
+qa(["python/test_hero_stride.py"], {"HERO_OUT": OUT})
+qa(["blender/hero.py", OUT + "-open"], {"QA_NO_BLINK": "1"})
+shutil.copy(os.path.join(OUT + "-open", "raw", "idle_04.png"),
+            os.path.join(OUT, "raw", "idle_04_open.png"))
+qa(["python/test_blender_sheets.py", OUT])
 
 
 def on_checker(path, out):
@@ -142,8 +163,9 @@ for line in ["Engine: Blender Cycles, CPU, 24 samples, transparent film",
              "Raw frames 512 px; sheets 96 px and 64 px tall, one shared "
              "trim box so scale and ground line match across animations",
              "Lantern glow: dithered pixel rings drawn only on empty pixels",
-             "All checks passed in GitHub Actions on the latest commit "
-             "(palette count, frame counts, transparency, blink, stride)"]:
+             "All checks ran on THESE renders inside this build and passed "
+             "(palette count, frame counts, transparency, blink, stride); "
+             "the PDF only builds if every check passes"]:
     P("- " + line)
 
 PDF = os.path.join(OUT, "mossbound-hero-pack.pdf")
