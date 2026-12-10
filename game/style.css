@@ -46,6 +46,7 @@ button:disabled { opacity: .35; cursor: default; }
   background: var(--panel); border: 1px solid var(--line);
   border-radius: 10px; padding: 12px; width: 220px;
   display: flex; flex-direction: column; gap: 10px;
+  position: relative; z-index: 30; /* tray stays clickable over the overlay */
 }
 .trayTitle { font-size: 12px; color: var(--dim); letter-spacing: 2px; }
 #slots { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -61,8 +62,9 @@ button:disabled { opacity: .35; cursor: default; }
 #overlay {
   position: fixed; inset: 0; background: rgba(15, 18, 32, .88);
   display: flex; align-items: center; justify-content: center; padding: 20px;
-  z-index: 20;
+  z-index: 20; pointer-events: none; /* backdrop must not swallow tray clicks */
 }
+#overlayCard { pointer-events: auto; }
 #overlay.hidden { display: none; }
 #overlayCard {
   background: var(--panel); border: 1px solid var(--line);
