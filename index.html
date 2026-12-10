@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pack Master — trim, rotate, pack the atlas</title>
+<link rel="stylesheet" href="game/style.css">
+</head>
+<body>
+<header id="hud">
+  <h1>PACK MASTER</h1>
+  <div class="stats">
+    <span id="levelLabel">LEVEL 1</span>
+    <span id="scoreLabel">0</span>
+    <span id="bestLabel">BEST 0</span>
+    <span id="movesLabel">MOVES 0</span>
+    <button id="muteBtn" type="button" aria-label="Mute sound">SOUND ON</button>
+    <button id="pauseBtn" type="button">PAUSE</button>
+  </div>
+</header>
+<main id="play">
+  <div id="atlasWrap"><canvas id="atlas" width="480" height="480" aria-label="Texture atlas grid"></canvas></div>
+  <aside id="tray">
+    <p class="trayTitle">SPRITES</p>
+    <div id="slots"></div>
+    <button id="trimBtn" type="button">TRIM</button>
+    <button id="rotateBtn" type="button">ROTATE</button>
+    <p id="hint">Fill the atlas. Trim the fat.</p>
+  </aside>
+</main>
+<div id="overlay">
+  <div id="overlayCard">
+    <h2 id="overlayTitle">PACK MASTER</h2>
+    <p id="overlayText"></p>
+    <button id="overlayBtn" type="button">START</button>
+  </div>
+</div>
+<script type="module" src="game/main.js"></script>
+</body>
+</html>
