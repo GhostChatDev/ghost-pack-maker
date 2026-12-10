@@ -216,12 +216,10 @@ canvas.addEventListener('pointerdown', (e) => {
   } else refresh();
 });
 $('trimBtn').addEventListener('click', () => {
-  if (phase !== 'play') { $('hint').textContent = 'Press START (or RESUME) first.'; return; }
   if (S.selected != null && trim(S, S.selected)) { beep(760, .06); $('hint').textContent = 'Padding gone — the atlas stores only real pixels now.'; refresh(); }
   else $('hint').textContent = 'Nothing to trim: pick an unplaced sprite with padding from the tray.';
 });
 $('rotateBtn').addEventListener('click', () => {
-  if (phase !== 'play') { $('hint').textContent = 'Press START (or RESUME) first.'; return; }
   if (S.selected != null && rotate(S, S.selected)) { beep(600, .05); $('hint').textContent = 'Rotated — width and height swapped.'; refresh(); }
   else $('hint').textContent = 'Nothing to rotate: pick a sprite that is still in the tray.';
 });
@@ -231,11 +229,6 @@ $('pauseBtn').addEventListener('click', () => {
     overlay('PAUSED', 'Score ' + S.score + ' · level ' + S.level, 'RESUME',
       () => { phase = 'play'; hideOverlay(); });
   } else if (phase === 'paused') { phase = 'play'; hideOverlay(); }
-  else {
-    $('hint').textContent = phase === 'start'
-      ? 'Nothing to pause yet — press START.'
-      : 'The round is over — press ' + $('overlayBtn').textContent + ' to keep going.';
-  }
 });
 $('muteBtn').addEventListener('click', () => {
   muted = !muted;
