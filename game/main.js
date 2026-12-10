@@ -107,32 +107,44 @@ function draw() {
 }
 
 // --- tray ------------------------------------------------------------
+// Slot buttons persist for the whole level: only their look is updated,
+// so a click never lands on a button that was just thrown away.
+let trayIds = '';
 function renderTray() {
   const slots = $('slots');
-  slots.textContent = '';
-  for (const sp of S.sprites) {
-    const b = document.createElement('button');
-    b.type = 'button';
+  const ids = S.sprites.map((sp) => sp.id).join(',');
+  if (ids !== trayIds) {
+    trayIds = ids;
+    slots.textContent = '';
+    for (const sp of S.sprites) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.sprite = String(sp.id);
+      b.setAttribute('aria-label', 'Sprite ' + (sp.id + 1));
+      b.appendChild(document.createElement('canvas'));
+      b.addEventListener('click', () => {
+        if (phase !== 'play') { $('hint').textContent = 'Press RESUME or START first.'; return; }
+        const cur = getSprite(S, sp.id);
+        if (cur.x !== null) { if (pickup(S, sp.id)) { beep(220, .08); shake = .4; refresh(); } }
+        else { select(S, sp.id); beep(440, .05); refresh(); }
+      });
+      slots.appendChild(b);
+    }
+  }
+  for (const b of slots.children) {
+    const sp = getSprite(S, Number(b.dataset.sprite));
     b.className = 'slot' + (sp.id === S.selected ? ' selected' : '') + (sp.x !== null ? ' placed' : '');
-    b.setAttribute('aria-label', 'Sprite ' + (sp.id + 1));
     const d = dims(sp);
-    const c = document.createElement('canvas');
+    const c = b.firstChild;
     const scale = Math.min(44 / d.w, 44 / d.h);
     c.width = Math.max(8, Math.round(d.w * scale));
     c.height = Math.max(8, Math.round(d.h * scale));
     drawSprite(c.getContext('2d'), sp, 0, 0, c.width, c.height, 1);
-    b.appendChild(c);
-    b.addEventListener('click', () => {
-      if (phase !== 'play') return;
-      if (sp.x !== null) { if (pickup(S, sp.id)) { beep(220, .08); shake = .4; refresh(); } }
-      else { select(S, sp.id); beep(440, .05); refresh(); }
-    });
-    slots.appendChild(b);
   }
   const sel = S.selected != null ? getSprite(S, S.selected) : null;
   const canEdit = phase === 'play' && sel && sel.x === null;
-  $('trimBtn').disabled = !(canEdit && !sel.trimmed);
-  $('rotateBtn').disabled = !canEdit;
+  $('trimBtn').classList.toggle('inactive', !(canEdit && !sel.trimmed));
+  $('rotateBtn').classList.toggle('inactive', !canEdit);
 }
 
 function refresh() {
@@ -205,16 +217,18 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 $('trimBtn').addEventListener('click', () => {
   if (S.selected != null && trim(S, S.selected)) { beep(760, .06); $('hint').textContent = 'Padding gone — the atlas stores only real pixels now.'; refresh(); }
+  else $('hint').textContent = 'Nothing to trim: pick an unplaced sprite with padding from the tray.';
 });
 $('rotateBtn').addEventListener('click', () => {
-  if (S.selected != null && rotate(S, S.selected)) { beep(600, .05); refresh(); }
+  if (S.selected != null && rotate(S, S.selected)) { beep(600, .05); $('hint').textContent = 'Rotated — width and height swapped.'; refresh(); }
+  else $('hint').textContent = 'Nothing to rotate: pick a sprite that is still in the tray.';
 });
 $('pauseBtn').addEventListener('click', () => {
   if (phase === 'play') {
     phase = 'paused';
     overlay('PAUSED', 'Score ' + S.score + ' · level ' + S.level, 'RESUME',
       () => { phase = 'play'; hideOverlay(); });
-  }
+  } else if (phase === 'paused') { phase = 'play'; hideOverlay(); }
 });
 $('muteBtn').addEventListener('click', () => {
   muted = !muted;

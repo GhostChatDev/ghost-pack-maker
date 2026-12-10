@@ -16,7 +16,9 @@ body {
 #hud {
   display: flex; align-items: center; justify-content: space-between;
   gap: 8px; padding: 10px 14px; flex-wrap: wrap;
+  position: relative; z-index: 30; /* stays clickable over the pause overlay */
 }
+button.inactive { opacity: .45; }
 #hud h1 { font-size: 18px; color: var(--teal); letter-spacing: 2px; }
 .stats { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
   font-variant-numeric: tabular-nums; font-size: 13px; }
@@ -59,6 +61,7 @@ button:disabled { opacity: .35; cursor: default; }
 #overlay {
   position: fixed; inset: 0; background: rgba(15, 18, 32, .88);
   display: flex; align-items: center; justify-content: center; padding: 20px;
+  z-index: 20;
 }
 #overlay.hidden { display: none; }
 #overlayCard {
